@@ -1,0 +1,149 @@
+name: Grype image transition QA (read-only)
+
+on:
+  push:
+    branches: [grype-image-update-qa-20261228]
+  workflow_dispatch:
+
+concurrency:
+  group: vulnerability-scan-${{ github.ref }}
+  cancel-in-progress: false
+permissions: {}
+
+jobs:
+  plan:
+    if: github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/grype-image-update-qa-20261228'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.inventory.outputs.images }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate report, historical SARIF partition and scan inventory
+        run: python3 -B -m unittest discover -s tests -v
+      - id: inventory
+        run: |
+          python3 - <<'PY'
+          import os,json
+          images=json.load(open('scripts/images.json'))
+          assert len(images)==27 and len(set(images))==27
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('images='+json.dumps(images,separators=(',',':'))+'\n')
+          PY
+
+  scan-all:
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        image: ${{ fromJSON(needs.plan.outputs.images) }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve immutable image (pull only, never run it)
+        id: image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          bash scripts/retry-transient.sh docker pull --platform linux/amd64 "$IMAGE"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          digest=${reference##*@}
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          if [[ "$IMAGE" == anchore/grype:v0.124.0 ]]; then
+            [[ "$digest" == sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 ]] || { echo 'Grype candidate tag no longer matches qualified digest' >&2; exit 1; }
+          fi
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE")" = "$(docker image inspect --format '{{.Id}}' "$reference")"
+          printf 'reference=%s\ndigest=%s\nartifact=%s\n' "$reference" "$digest" "$(printf '%s' "$IMAGE" | sha256sum | cut -c1-24)" >> "$GITHUB_OUTPUT"
+          printf 'reference=%s\ndigest=%s\n' "$reference" "$digest" > results/image-identity.txt
+      - name: Install exact verified scanner release binaries
+        run: |
+          bash scripts/install-scanners.sh "$RUNNER_TEMP/scanners"
+          printf '%s\n' "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: Trivy full vulnerability scan of local pulled image
+        env:
+          REFERENCE: ${{ steps.image.outputs.reference }}
+        run: |
+          set -euo pipefail
+          trivy --version
+          bash scripts/retry-transient.sh trivy image --image-src docker --scanners vuln --format json --output results/trivy.json --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --ignore-unfixed=false --exit-code 0 --timeout 15m "$REFERENCE"
+          trivy convert --format sarif --output results/trivy.sarif results/trivy.json
+      - name: Grype full scan of the same pulled image
+        env:
+          REFERENCE: ${{ steps.image.outputs.reference }}
+        run: |
+          set -euo pipefail
+          grype version
+          bash scripts/retry-transient.sh grype "docker:$REFERENCE" -o json=results/grype.json -o sarif=results/grype.sarif
+      - name: Validate and partition complete scanner results
+        env:
+          IMAGE: ${{ matrix.image }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          for scanner in trivy grype; do
+            python3 -B scripts/scan_report.py normalize --image "$IMAGE" --scanner "$scanner" --digest "$DIGEST"
+            python3 -B scripts/sarif_partition.py --scanner "$scanner" --image "$IMAGE"
+          done
+      - name: Retain every raw result and validated shard
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-results-${{ steps.image.outputs.artifact || strategy.job-index }}
+          path: results/
+          retention-days: 7
+          if-no-files-found: error
+
+  qualify-matrix:
+    needs: scan-all
+    if: ${{ needs.scan-all.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: scan-results-*
+          path: scan-results
+      - name: Validate all 108 shards without publishing
+        run: python3 -B scripts/upload_sarif.py --check-only
+      - name: Merge exact 27-image matrix and export SQL locally
+        run: |
+          python3 -B scripts/scan_report.py merge
+          python3 -B - <<'PY2'
+          import json
+          from pathlib import Path
+          from scripts.sarif_partition import category_prefix
+          from scripts.scan_report import expected_images
+          d = json.loads(Path("merged-scans.json").read_text())
+          images=expected_images()
+          assert len(images)==27 and d["scan_count"]==54
+          assert "anchore/grype:v0.115.0" not in images
+          assert "anchore/grype:v0.124.0" in images
+          for scanner in ("grype","trivy"):
+              assert category_prefix(scanner,"anchore/grype:v0.124.0")==category_prefix(scanner,"anchore/grype:v0.115.0")
+          grype=[r for r in d["images"] if r["image"]=="anchore/grype:v0.124.0"]
+          assert len(grype)==2 and all(r["image_digest"]=="sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77" for r in grype)
+          print("EXACT MATRIX", d["images_scanned"], d["scan_count"], "NEW GRYPE", [(r["scanner"],r["summary"]) for r in grype])
+          PY2
+          sha256sum merged-scans.json dockhand-import.sql > qa-sha256sums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: grype-transition-matrix-verified
+          path: |
+            merged-scans.json
+            dockhand-import.sql
+            qa-sha256sums.txt
+          if-no-files-found: error

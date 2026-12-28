@@ -128,8 +128,16 @@ def category_prefix(scanner, image):
         raise ValueError("scanner must be a stable lowercase identifier")
     if not isinstance(image, str) or not image or any(ord(char) < 32 for char in image):
         raise ValueError("image must be a non-empty reference without control characters")
-    image_hash = hashlib.sha256(image.encode("utf-8")).hexdigest()
-    slug = re.sub(r"[^a-z0-9]+", "-", image.lower()).strip("-")[:48] or "image"
+    # The Grype inventory slot is upgraded in-place, not retired. Reuse its
+    # established GitHub category for both active scanners so old findings
+    # can be reconciled by normal ingestion. Reports still name the actual
+    # newly scanned image and its verified immutable digest. Archived
+    # Dockhand is not remapped.
+    slot = ("anchore/grype:v0.115.0"
+            if scanner in ("trivy", "grype") and image == "anchore/grype:v0.124.0"
+            else image)
+    image_hash = hashlib.sha256(slot.encode("utf-8")).hexdigest()
+    slug = re.sub(r"[^a-z0-9]+", "-", slot.lower()).strip("-")[:48] or "image"
     return f"docker-security-v1/{scanner}/{slug}-{image_hash[:24]}"
 
 
