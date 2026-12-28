@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-12-28T11:58:15Z",
+  "timestamp": "2026-12-28T12:27:45Z",
   "images_scanned": 27,
   "scan_count": 54,
   "images": [
@@ -8,7 +8,7 @@
       "image": "adminer:latest",
       "image_digest": "sha256:352b9b23fd11edf088515c625a9f3b4fcf8fc5c168d6d021556cfd9ef228dd36",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:40:36Z",
+      "scanned_at": "2026-12-28T12:09:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -460,7 +460,7 @@
       "image": "adminer:latest",
       "image_digest": "sha256:352b9b23fd11edf088515c625a9f3b4fcf8fc5c168d6d021556cfd9ef228dd36",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:40:36Z",
+      "scanned_at": "2026-12-28T12:09:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -657,7 +657,7 @@
       "image": "anchore/grype:v0.115.0",
       "image_digest": "sha256:decd87500a90c1e4faa1706f77b0b2cbc1d2f9364e976f1898ce9037de09cc3a",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:50:51Z",
+      "scanned_at": "2026-12-28T12:19:44Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -1574,7 +1574,7 @@
       "image": "anchore/grype:v0.115.0",
       "image_digest": "sha256:decd87500a90c1e4faa1706f77b0b2cbc1d2f9364e976f1898ce9037de09cc3a",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:50:51Z",
+      "scanned_at": "2026-12-28T12:19:44Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -2761,7 +2761,7 @@
       "image": "aquasec/trivy:0.71.2",
       "image_digest": "sha256:f5d0e600ecda7449e2a9b272805aef698631d3bb3f3a739a750de2c6819acdc9",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:51:48Z",
+      "scanned_at": "2026-12-28T12:20:56Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -6528,7 +6528,7 @@
       "image": "aquasec/trivy:0.71.2",
       "image_digest": "sha256:f5d0e600ecda7449e2a9b272805aef698631d3bb3f3a739a750de2c6819acdc9",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:51:48Z",
+      "scanned_at": "2026-12-28T12:20:56Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -10505,7 +10505,7 @@
       "image": "cyfershepard/jellystat:latest",
       "image_digest": "sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:52:28Z",
+      "scanned_at": "2026-12-28T12:19:51Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -22460,7 +22460,7 @@
       "image": "cyfershepard/jellystat:latest",
       "image_digest": "sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:52:28Z",
+      "scanned_at": "2026-12-28T12:19:51Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -29617,7 +29617,7 @@
       "image": "eclipse-temurin:21-jdk",
       "image_digest": "sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:48:41Z",
+      "scanned_at": "2026-12-28T12:17:56Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -39402,7 +39402,7 @@
       "image": "eclipse-temurin:21-jdk",
       "image_digest": "sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:48:41Z",
+      "scanned_at": "2026-12-28T12:17:56Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -44339,7 +44339,7 @@
       "image": "eclipse-temurin:21-jre",
       "image_digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:48:23Z",
+      "scanned_at": "2026-12-28T12:16:19Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -51880,7 +51880,7 @@
       "image": "eclipse-temurin:21-jre",
       "image_digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:48:23Z",
+      "scanned_at": "2026-12-28T12:16:19Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -55497,7 +55497,7 @@
       "image": "fnsys/dockhand:latest",
       "image_digest": "sha256:ec63e06a52b4050c239f21a7d2206d4eb126a51193d71b5d68a8d69cbf83371f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:40:49Z",
+      "scanned_at": "2026-12-28T12:09:32Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -56009,7 +56009,7 @@
       "image": "fnsys/dockhand:latest",
       "image_digest": "sha256:ec63e06a52b4050c239f21a7d2206d4eb126a51193d71b5d68a8d69cbf83371f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:40:49Z",
+      "scanned_at": "2026-12-28T12:09:32Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -56056,7 +56056,7 @@
       "image": "ghcr.io/flaresolverr/flaresolverr:latest",
       "image_digest": "sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:53:49Z",
+      "scanned_at": "2026-12-28T12:22:05Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -280266,7 +280266,7 @@
       "image": "ghcr.io/flaresolverr/flaresolverr:latest",
       "image_digest": "sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:53:48Z",
+      "scanned_at": "2026-12-28T12:22:04Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -383708,7 +383708,7 @@
       "image": "ghcr.io/homarr-labs/homarr:latest",
       "image_digest": "sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:39:48Z",
+      "scanned_at": "2026-12-28T12:08:08Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -390836,7 +390836,7 @@
       "image": "ghcr.io/homarr-labs/homarr:latest",
       "image_digest": "sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:39:48Z",
+      "scanned_at": "2026-12-28T12:08:07Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -394738,7 +394738,7 @@
       "image": "ghcr.io/immich-app/immich-machine-learning:release",
       "image_digest": "sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:42:31Z",
+      "scanned_at": "2026-12-28T12:11:43Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -411477,7 +411477,7 @@
       "image": "ghcr.io/immich-app/immich-machine-learning:release",
       "image_digest": "sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:42:31Z",
+      "scanned_at": "2026-12-28T12:11:43Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -417104,7 +417104,7 @@
       "image": "ghcr.io/immich-app/immich-server:release",
       "image_digest": "sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:41:58Z",
+      "scanned_at": "2026-12-28T12:10:11Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -433773,7 +433773,7 @@
       "image": "ghcr.io/immich-app/immich-server:release",
       "image_digest": "sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:41:58Z",
+      "scanned_at": "2026-12-28T12:10:11Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -444485,7 +444485,7 @@
       "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
       "image_digest": "sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:54:22Z",
+      "scanned_at": "2026-12-28T12:23:01Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -470384,7 +470384,7 @@
       "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
       "image_digest": "sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:54:22Z",
+      "scanned_at": "2026-12-28T12:23:01Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -486001,7 +486001,7 @@
       "image": "ghcr.io/wg-easy/wg-easy:14",
       "image_digest": "sha256:5f26407fd2ede54df76d63304ef184576a6c1bb73f934a58a11abdd852fab549",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:54:00Z",
+      "scanned_at": "2026-12-28T12:23:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -491553,7 +491553,7 @@
       "image": "ghcr.io/wg-easy/wg-easy:14",
       "image_digest": "sha256:5f26407fd2ede54df76d63304ef184576a6c1bb73f934a58a11abdd852fab549",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:54:00Z",
+      "scanned_at": "2026-12-28T12:23:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -495755,7 +495755,7 @@
       "image": "lancachenet/lancache-dns:latest",
       "image_digest": "sha256:cdafae5ae148319976d5a883973603f6b3968c1ffc3d01322401e36a1bb37795",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:39:06Z",
+      "scanned_at": "2026-12-28T12:07:26Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -509325,7 +509325,7 @@
       "image": "lancachenet/lancache-dns:latest",
       "image_digest": "sha256:cdafae5ae148319976d5a883973603f6b3968c1ffc3d01322401e36a1bb37795",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:39:05Z",
+      "scanned_at": "2026-12-28T12:07:26Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -514547,7 +514547,7 @@
       "image": "lancachenet/monolithic:latest",
       "image_digest": "sha256:d51b8de81f4476d91554f975f1d4816b33c1510283c800131b3a2dd9fe0e1529",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:38:56Z",
+      "scanned_at": "2026-12-28T12:07:16Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -527113,7 +527113,7 @@
       "image": "lancachenet/monolithic:latest",
       "image_digest": "sha256:d51b8de81f4476d91554f975f1d4816b33c1510283c800131b3a2dd9fe0e1529",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:38:56Z",
+      "scanned_at": "2026-12-28T12:07:16Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -531600,7 +531600,7 @@
       "image": "lscr.io/linuxserver/bazarr:latest",
       "image_digest": "sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:46:03Z",
+      "scanned_at": "2026-12-28T12:13:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -565360,7 +565360,7 @@
       "image": "lscr.io/linuxserver/bazarr:latest",
       "image_digest": "sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:46:02Z",
+      "scanned_at": "2026-12-28T12:13:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -565587,7 +565587,7 @@
       "image": "lscr.io/linuxserver/jellyfin:latest",
       "image_digest": "sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:44:16Z",
+      "scanned_at": "2026-12-28T12:11:49Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -571227,7 +571227,7 @@
       "image": "lscr.io/linuxserver/jellyfin:latest",
       "image_digest": "sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:44:16Z",
+      "scanned_at": "2026-12-28T12:11:49Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -573884,7 +573884,7 @@
       "image": "lscr.io/linuxserver/lidarr:latest",
       "image_digest": "sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:42:37Z",
+      "scanned_at": "2026-12-28T12:10:38Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -579710,7 +579710,7 @@
       "image": "lscr.io/linuxserver/lidarr:latest",
       "image_digest": "sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:42:37Z",
+      "scanned_at": "2026-12-28T12:10:38Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -580417,7 +580417,7 @@
       "image": "lscr.io/linuxserver/prowlarr:latest",
       "image_digest": "sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:44:23Z",
+      "scanned_at": "2026-12-28T12:12:06Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -581208,7 +581208,7 @@
       "image": "lscr.io/linuxserver/prowlarr:latest",
       "image_digest": "sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:44:22Z",
+      "scanned_at": "2026-12-28T12:12:06Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -581315,7 +581315,7 @@
       "image": "lscr.io/linuxserver/qbittorrent:latest",
       "image_digest": "sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:46:20Z",
+      "scanned_at": "2026-12-28T12:15:38Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -582052,7 +582052,7 @@
       "image": "lscr.io/linuxserver/qbittorrent:latest",
       "image_digest": "sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:46:19Z",
+      "scanned_at": "2026-12-28T12:15:38Z",
       "scope": "all-reported-vulnerabilities",
       "results": [],
       "summary": {
@@ -582068,7 +582068,7 @@
       "image": "lscr.io/linuxserver/radarr:latest",
       "image_digest": "sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:45:45Z",
+      "scanned_at": "2026-12-28T12:14:02Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -583429,7 +583429,7 @@
       "image": "lscr.io/linuxserver/radarr:latest",
       "image_digest": "sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:45:45Z",
+      "scanned_at": "2026-12-28T12:14:02Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -583986,7 +583986,7 @@
       "image": "lscr.io/linuxserver/sonarr:latest",
       "image_digest": "sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:47:43Z",
+      "scanned_at": "2026-12-28T12:15:33Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -585822,7 +585822,7 @@
       "image": "lscr.io/linuxserver/sonarr:latest",
       "image_digest": "sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:47:43Z",
+      "scanned_at": "2026-12-28T12:15:32Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -586754,7 +586754,7 @@
       "image": "portainer/portainer-ce:latest",
       "image_digest": "sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:50:23Z",
+      "scanned_at": "2026-12-28T12:18:11Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -586876,7 +586876,7 @@
       "image": "portainer/portainer-ce:latest",
       "image_digest": "sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:50:23Z",
+      "scanned_at": "2026-12-28T12:18:11Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -587103,7 +587103,7 @@
       "image": "postgres:15-alpine",
       "image_digest": "sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:50:21Z",
+      "scanned_at": "2026-12-28T12:19:22Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -587315,7 +587315,7 @@
       "image": "postgres:15-alpine",
       "image_digest": "sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:50:21Z",
+      "scanned_at": "2026-12-28T12:19:22Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -588517,7 +588517,7 @@
       "image": "python:3.12-alpine",
       "image_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:52:32Z",
+      "scanned_at": "2026-12-28T12:21:17Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -589377,7 +589377,7 @@
       "image": "python:3.12-alpine",
       "image_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:52:32Z",
+      "scanned_at": "2026-12-28T12:21:17Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -589694,7 +589694,7 @@
       "image": "valkey/valkey:9",
       "image_digest": "sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:44:27Z",
+      "scanned_at": "2026-12-28T12:13:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -595650,7 +595650,7 @@
       "image": "valkey/valkey:9",
       "image_digest": "sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:44:27Z",
+      "scanned_at": "2026-12-28T12:13:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -599087,7 +599087,7 @@
       "image": "valkey/valkey@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "image_digest": "sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T11:49:30Z",
+      "scanned_at": "2026-12-28T12:17:23Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -611371,7 +611371,7 @@
       "image": "valkey/valkey@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "image_digest": "sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T11:49:30Z",
+      "scanned_at": "2026-12-28T12:17:22Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
