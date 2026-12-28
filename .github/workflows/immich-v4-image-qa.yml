@@ -1,176 +1,143 @@
-name: Isolated Valkey 9.1.5 Debian versus Alpine QA
+name: Isolated Valkey 9.1.5 runtime QA
 on:
   push:
-    branches: [valkey-915-alpine-qa-20261228]
+    branches: [valkey-915-runtime-qa-20261228]
     paths: ['.github/workflows/immich-v4-image-qa.yml']
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - id: valkey-915-alpine
-            repository: valkey/valkey
-            baseline: valkey/valkey@sha256:ba7f529115e1390bf68f3ffa9e51c77774fc42d915f42c096b4ceb03cfa3a33c
-            candidate: valkey/valkey@sha256:32938c5ce8bb1d95be659c41b98436f403221688dc01486f0d3ea755dd06e862
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Pin both registry images (do not execute either image)
-        env:
-          BASELINE: ${{ matrix.baseline }}
-          CANDIDATE: ${{ matrix.candidate }}
-          REPOSITORY: ${{ matrix.repository }}
+      - name: Test pinned Debian and Alpine with synthetic data only
+        shell: bash
         run: |
           set -euo pipefail
-          mkdir -p candidate-results/{old,new}
-          for pair in old new; do
-            case "$pair" in old) tag="$BASELINE";; new) tag="$CANDIDATE";; esac
-            docker pull --platform linux/amd64 "$tag"
-            image_id="$(docker image inspect --format '{{.Id}}' "$tag")"
-            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
-            docker image inspect "$tag" >"candidate-results/$pair/inspect-tag.json"
-            reference="$(python3 - "$REPOSITORY" "candidate-results/$pair/inspect-tag.json" <<'PY'
-          import json,re,sys
-          repo=sys.argv[1]
-          doc=json.load(open(sys.argv[2]))
-          assert len(doc)==1
-          digests=[x for x in doc[0]['RepoDigests'] if re.fullmatch(r'(?:docker\.io/)?'+re.escape(repo)+r'@sha256:[0-9a-f]{64}',x)]
-          assert len(digests)==1,digests
-          print(digests[0].removeprefix('docker.io/'))
-          PY
-            )"
-            test "$reference" = "$tag"
-            docker pull --platform linux/amd64 "$reference"
-            test "$(docker image inspect --format '{{.Id}}' "$reference")" = "$image_id"
-            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$reference")" = linux/amd64
-            docker image inspect "$reference" >"candidate-results/$pair/inspect-pinned.json"
-            printf '%s\n' "$reference" >"candidate-results/$pair/reference.txt"
-            case "$pair" in old) expected=9.1.5;; new) expected=9.1.5;; esac
-            python3 - "$expected" "candidate-results/$pair/inspect-pinned.json" <<'PY'
+          mkdir -p runtime-results/{debian,alpine,cross}
+          OLD='valkey/valkey@sha256:ba7f529115e1390bf68f3ffa9e51c77774fc42d915f42c096b4ceb03cfa3a33c'
+          NEW='valkey/valkey@sha256:32938c5ce8bb1d95be659c41b98436f403221688dc01486f0d3ea755dd06e862'
+          # Public synthetic fixture credentials; never use deployment secrets.
+          password='qa-only-default-20261228'
+          reader='qa-only-reader-20261228'
+          names=()
+          volumes=()
+          cleanup() {
+            for n in "${names[@]}"; do docker rm -f "$n" >/dev/null 2>&1 || true; done
+            for v in "${volumes[@]}"; do docker volume rm "$v" >/dev/null 2>&1 || true; done
+          }
+          trap cleanup EXIT
+          test_image() {
+            local label="$1" ref="$2" name="valkey-qa-$1" volume="valkey-qa-$1-data" out="runtime-results/$1"
+            docker pull --platform linux/amd64 "$ref"
+            docker image inspect "$ref" >"$out/image.json"
+            local id
+            id="$(docker image inspect --format '{{.Id}}' "$ref")"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref")" = linux/amd64
+            python3 - "$out/image.json" "$ref" <<'PY'
           import json,sys
-          doc=json.load(open(sys.argv[2]))[0]
-          versions=[v for v in doc['Config']['Env'] if v.startswith('VALKEY_VERSION=')]
-          assert versions==['VALKEY_VERSION='+sys.argv[1]], versions
+          d,=json.load(open(sys.argv[1]))
+          assert sys.argv[2] in [x.removeprefix('docker.io/') for x in d['RepoDigests']]
+          assert 'VALKEY_VERSION=9.1.5' in d['Config']['Env']
           PY
+            docker volume create "$volume" >/dev/null
+            volumes+=("$volume")
+            names+=("$name")
+            docker run -d --name "$name" --network none --memory 256m --cpus 1 --pids-limit 128 --mount "type=volume,source=$volume,target=/data" "$id" valkey-server --requirepass "$password" --appendonly yes --appendfsync always --save "" >"$out/container-id.txt"
+            test "$(docker inspect --format '{{.Image}}' "$name")" = "$id"
+            test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
+            docker inspect "$name" >"$out/container.json"
+            cli() { docker exec "$name" valkey-cli --raw --no-auth-warning -a "$password" "$@"; }
+            ready() {
+              for _ in {1..30}; do
+                if [[ "$(cli PING 2>/dev/null || true)" == PONG ]]; then return; fi
+                sleep 1
+              done
+              docker logs "$name" >&2
+              return 1
+            }
+            expect() {
+              local marker="$1" wanted="$2"; shift 2
+              local got
+              got="$("$@")"
+              test "$got" = "$wanted" || { printf 'FAIL %s: %q != %q\n' "$marker" "$got" "$wanted" >&2; return 1; }
+              printf 'PASS %s\n' "$marker" | tee -a "$out/checks.txt"
+            }
+            ready
+            expect ping PONG cli PING
+            cli INFO server >"$out/server-info.txt"
+            grep -q '^valkey_version:9.1.5' "$out/server-info.txt"
+            raw="$(docker exec "$name" valkey-cli --raw PING 2>&1 || true)"
+            [[ "$raw" == *NOAUTH* ]]
+            echo 'PASS no-auth-denied' | tee -a "$out/checks.txt"
+            expect set OK cli SET fixture:key "qa-value"
+            expect get qa-value cli GET fixture:key
+            expect hash 1 cli HSET fixture:hash field value
+            expect hash-read value cli HGET fixture:hash field
+            expect list 2 cli RPUSH fixture:list alpha beta
+            expect list-read beta cli LINDEX fixture:list 1
+            expect increment 7 cli INCRBY fixture:counter 7
+            expect ttl-set OK cli SET fixture:expire short PX 60
+            sleep 0.2
+            expect expiry 0 cli EXISTS fixture:expire
+            actual="$(printf 'MULTI\nSET fixture:tx atomic\nINCRBY fixture:counter 5\nEXEC\n' | docker exec -i "$name" valkey-cli --raw --no-auth-warning -a "$password")"
+            test "$actual" = "$(printf 'OK\nQUEUED\nQUEUED\nOK\n12')"
+            echo 'PASS transaction' | tee -a "$out/checks.txt"
+            expect acl-create OK cli ACL SETUSER qa-read on ">$reader" '~fixture:*' +get +ping
+            expect acl-read qa-value docker exec "$name" valkey-cli --raw --no-auth-warning --user qa-read -a "$reader" GET fixture:key
+            raw="$(docker exec "$name" valkey-cli --raw --no-auth-warning --user qa-read -a "$reader" SET fixture:key rejected 2>&1 || true)"
+            [[ "$raw" == *NOPERM* ]]
+            echo 'PASS acl-write-denied' | tee -a "$out/checks.txt"
+            expect untouched qa-value cli GET fixture:key
+            expect rdb-save OK cli SAVE
+            docker cp "$name:/data/dump.rdb" "$out/dump.rdb"
+            test -s "$out/dump.rdb"
+            docker restart "$name" >/dev/null
+            ready
+            expect restart-value qa-value cli GET fixture:key
+            expect restart-counter 12 cli GET fixture:counter
+            expect restart-list beta cli LINDEX fixture:list 1
+            expect restart-hash value cli HGET fixture:hash field
+            expect restart-transaction atomic cli GET fixture:tx
+            cli INFO persistence >"$out/persistence-info.txt"
+            grep -q '^aof_enabled:1' "$out/persistence-info.txt"
+            docker logs "$name" >"$out/container.log" 2>&1
+            docker stop "$name" >/dev/null
+            test "$(wc -l <"$out/checks.txt")" -eq 22
+          }
+          test_image debian "$OLD"
+          test_image alpine "$NEW"
+          # Read Debian's RDB in a fresh Alpine server, not a production volume.
+          name=valkey-qa-cross
+          volume=valkey-qa-cross-data
+          names+=("$name")
+          volumes+=("$volume")
+          docker volume create "$volume" >/dev/null
+          id="$(docker image inspect --format '{{.Id}}' "$NEW")"
+          docker create --name "$name" --network none --memory 256m --cpus 1 --pids-limit 128 --mount "type=volume,source=$volume,target=/data" "$id" valkey-server --requirepass "$password" --appendonly no --save "" >runtime-results/cross/container-id.txt
+          docker cp runtime-results/debian/dump.rdb "$name:/data/dump.rdb"
+          docker start "$name" >/dev/null
+          for _ in {1..30}; do
+            if [[ "$(docker exec "$name" valkey-cli --raw --no-auth-warning -a "$password" PING 2>/dev/null || true)" == PONG ]]; then break; fi
+            sleep 1
           done
-      - name: Record actual distribution and package database without starting containers
-        run: |
-          set -euo pipefail
-          for pair in old new; do
-            dir="candidate-results/$pair"
-            ref="$(cat "$dir/reference.txt")"
-            cid="$(docker create --network none "$ref")"
-            trap 'docker rm -v "$cid" >/dev/null' EXIT
-            docker cp -L "$cid:/etc/os-release" "$dir/os-release"
-            case "$pair" in
-              old) docker cp "$cid:/var/lib/dpkg/status" "$dir/dpkg-status";;
-              new) docker cp "$cid:/lib/apk/db/installed" "$dir/apk-installed";;
-            esac
-            test "$(docker inspect --format '{{.State.Status}}' "$cid")" = created
-            docker rm -v "$cid" >/dev/null
-            trap - EXIT
+          for pair in 'fixture:key qa-value' 'fixture:counter 12' 'fixture:tx atomic'; do
+            read -r key want <<<"$pair"
+            test "$(docker exec "$name" valkey-cli --raw --no-auth-warning -a "$password" GET "$key")" = "$want"
+            echo "PASS rdb-import-$key" | tee -a runtime-results/cross/checks.txt
           done
-          python3 - <<'PY'
-          import json, pathlib
-          root=pathlib.Path('candidate-results')
-          old=(root/'old'/'dpkg-status').read_text()
-          new=(root/'new'/'apk-installed').read_text()
-          deb=[x.removeprefix('Package: ') for x in old.splitlines() if x.startswith('Package: ')]
-          apk=[x.removeprefix('P:') for x in new.splitlines() if x.startswith('P:')]
-          assert deb and apk
-          for pair,identifier,version in [('old','debian','13'),('new','alpine','3.25.1')]:
-              fields=dict(x.split('=',1) for x in (root/pair/'os-release').read_text().splitlines() if '=' in x and not x.startswith('#'))
-              assert fields['ID'].strip('"')==identifier
-              assert fields['VERSION_ID'].strip('"').startswith(version)
-          report={'debian_count':len(deb),'alpine_count':len(apk),'debian_perl_packages':[x for x in deb if x.startswith('perl')], 'alpine_perl_packages':[x for x in apk if x.startswith('perl')],'runtime':'NOT TESTED','containers_started':False}
-          (root/'package-inventory.json').write_text(json.dumps(report,indent=2)+'\n')
-          print(json.dumps(report,indent=2))
-          PY
-      - name: Compare both images with same pinned scanner tools and databases
-        run: |
-          set -euo pipefail
-          bash scripts/install-scanners.sh "$RUNNER_TEMP/scanners"
-          export PATH="$RUNNER_TEMP/scanners:$PATH"
-          export TRIVY_CACHE_DIR="$RUNNER_TEMP/compare-trivy-db"
-          export GRYPE_DB_CACHE_DIR="$RUNNER_TEMP/compare-grype-db"
-          trivy --version >candidate-results/trivy-version.txt
-          grype version >candidate-results/grype-version.txt
-          trivy image --download-db-only
-          trivy image --download-java-db-only
-          grype db update
-          export GRYPE_DB_AUTO_UPDATE=false
-          grype db status >candidate-results/grype-db-before.txt
-          for pair in old new; do
-            dir="candidate-results/$pair"
-            ref="$(cat "$dir/reference.txt")"
-            trivy image --image-src docker --scanners vuln --format json --output "$dir/trivy.json" --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --ignore-unfixed=false --exit-code 0 --timeout 15m --skip-db-update --skip-java-db-update "$ref"
-            trivy convert --format sarif --output "$dir/trivy.sarif" "$dir/trivy.json"
-            grype "docker:$ref" -o "json=$dir/grype.json" -o "sarif=$dir/grype.sarif"
-          done
-          grype db status >candidate-results/grype-db-after.txt
-          cmp candidate-results/grype-db-before.txt candidate-results/grype-db-after.txt
-      - name: Compare raw finding identities without filtering or dismissals
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import collections,json,pathlib
-          def findings(path,scanner):
-              doc=json.loads(path.read_text())
-              out=[]
-              if scanner=='trivy':
-                  assert isinstance(doc['Results'],list)
-                  for group in doc['Results']:
-                      for r in group.get('Vulnerabilities') or []:
-                          out.append((r['VulnerabilityID'],r['PkgName'],r['Severity'].lower()))
-              else:
-                  assert isinstance(doc['matches'],list)
-                  for r in doc['matches']:
-                      out.append((r['vulnerability']['id'],r['artifact']['name'],r['vulnerability']['severity'].lower()))
-              assert all(x[0] and x[1] and x[2] for x in out)
-              return collections.Counter(out)
-          def compare(a,b):
-              def level(c,s):return sum(n for (_,_,severity),n in c.items() if severity==s)
-              def ids(c):return {(i,p) for i,p,_ in c}
-              rank={'unknown':0,'negligible':0,'low':1,'medium':2,'high':3,'critical':4}
-              def worst(c):
-                  out={}
-                  for i,p,s in c:
-                      out[i,p]=max(out.get((i,p),0),rank[s])
-                  return out
-              before,after=worst(a),worst(b)
-              return {'baseline_total':sum(a.values()),'candidate_total':sum(b.values()),
-                'baseline_critical':level(a,'critical'),'candidate_critical':level(b,'critical'),
-                'baseline_high':level(a,'high'),'candidate_high':level(b,'high'),
-                'absent_high_critical':[{'id':i,'package':p,'severity':s} for i,p,s in sorted(a) if s in {'high','critical'} and (i,p) not in ids(b)],
-                'escalated_high_critical':[{'id':i,'package':p,'before_rank':before[i,p],'after_rank':level} for (i,p),level in sorted(after.items()) if (i,p) in before and level>=3 and level>before[i,p]],
-                'introduced_high_critical':[{'id':i,'package':p,'severity':s} for i,p,s in sorted(b) if s in {'high','critical'} and (i,p) not in ids(a)]}
-          root=pathlib.Path('candidate-results')
-          report={scanner:compare(findings(root/'old'/f'{scanner}.json',scanner),
-                                  findings(root/'new'/f'{scanner}.json',scanner)) for scanner in ('trivy','grype')}
-          (root/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
-          for pair in ('old','new'):
-              for scanner in ('trivy','grype'):
-                  sarif=json.loads((root/pair/f'{scanner}.sarif').read_text())
-                  assert sarif['version']=='2.1.0' and sarif['runs']
-          print(json.dumps({name:{k:v for k,v in rs.items() if isinstance(v,int)} for name,rs in report.items()},indent=2))
-          PY
-      - name: Hash all preserved scan evidence
+          docker inspect "$name" >runtime-results/cross/container.json
+          docker logs "$name" >runtime-results/cross/container.log 2>&1
+      - name: Hash all synthetic evidence
         if: always()
         run: |
           set -euo pipefail
-          test -d candidate-results
-          (cd candidate-results && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          test -d runtime-results
+          (cd runtime-results && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: valkey-915-alpine-qa-${{ matrix.id }}
-          path: candidate-results/
+          name: valkey-915-runtime-qa
+          path: runtime-results/
           retention-days: 7
           if-no-files-found: error
