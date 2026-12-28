@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-12-28T12:27:45Z",
+  "timestamp": "2026-12-28T15:02:49Z",
   "images_scanned": 27,
   "scan_count": 54,
   "images": [
@@ -8,7 +8,7 @@
       "image": "adminer:latest",
       "image_digest": "sha256:352b9b23fd11edf088515c625a9f3b4fcf8fc5c168d6d021556cfd9ef228dd36",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:09:12Z",
+      "scanned_at": "2026-12-28T14:45:04Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -460,7 +460,7 @@
       "image": "adminer:latest",
       "image_digest": "sha256:352b9b23fd11edf088515c625a9f3b4fcf8fc5c168d6d021556cfd9ef228dd36",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:09:12Z",
+      "scanned_at": "2026-12-28T14:45:04Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -654,57 +654,12 @@
       }
     },
     {
-      "image": "anchore/grype:v0.115.0",
-      "image_digest": "sha256:decd87500a90c1e4faa1706f77b0b2cbc1d2f9364e976f1898ce9037de09cc3a",
+      "image": "anchore/grype:v0.124.0",
+      "image_digest": "sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:19:44Z",
+      "scanned_at": "2026-12-28T14:54:32Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
-        {
-          "ruleId": "GO-2026-6888",
-          "severity": "critical",
-          "message": "In github.com/andybalholm/brotli before v1.2.7, the decompressor allocates memory for Huffman tables and block-type trees on every meta-block header without bounding the cumulative allocations relative to the input size. A small crafted brotli stream containing many empty meta-blocks with new Huffman trees can trigger hundreds of megabytes of allocations per kilobyte of input, leading to denial of service.",
-          "uri": "https://github.com/andybalholm/brotli/security/advisories/GHSA-c9gr-gmg4-2vqv",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/andybalholm/brotli",
-          "installedVersion": "v1.2.0",
-          "fixedVersion": "1.2.7"
-        },
-        {
-          "ruleId": "GO-2026-5026",
-          "severity": "high",
-          "message": "The ToASCII and ToUnicode functions incorrectly accept Punycode-encoded labels that decode to an ASCII-only label. For example, ToUnicode(\"xn--example-.com\") incorrectly returns the name \"example.com\" rather than an error.\n\nThis behavior can lead to privilege escalation in programs using the idna package. For example, a program which performs privilege checks on the ASCII hostname may reject \"example.com\" but permit \"xn--example-.com\". If that program subsequently converts the ASCII hostname to Unicode, it will inadvertently permits access to the Unicode name \"example.com\".",
-          "uri": "https://go.dev/cl/767220",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.57.0"
-        },
-        {
-          "ruleId": "GO-2026-5026",
-          "severity": "high",
-          "message": "The ToASCII and ToUnicode functions incorrectly accept Punycode-encoded labels that decode to an ASCII-only label. For example, ToUnicode(\"xn--example-.com\") incorrectly returns the name \"example.com\" rather than an error.\n\nThis behavior can lead to privilege escalation in programs using the idna package. For example, a program which performs privilege checks on the ASCII hostname may reject \"example.com\" but permit \"xn--example-.com\". If that program subsequently converts the ASCII hostname to Unicode, it will inadvertently permits access to the Unicode name \"example.com\".",
-          "uri": "https://go.dev/cl/767220",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
         {
           "ruleId": "GO-2026-7051",
           "severity": "high",
@@ -717,2051 +672,71 @@
             }
           ],
           "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
+          "installedVersion": "v0.63.0",
           "fixedVersion": "0.64.0"
-        },
-        {
-          "ruleId": "GO-2026-7051",
-          "severity": "high",
-          "message": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption while processing a long, invalid hostname. IDNA processing now checks the length of labels for validity before conversion.",
-          "uri": "https://go.dev/cl/851666",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.12"
-        },
-        {
-          "ruleId": "GO-2026-7037",
-          "severity": "high",
-          "message": "A maliciously-crafted Content-Type or Content-Disposition header could cause excessive allocations in parsing, by including large numbers of unused RFC 2231 continuation parameters. This affects net/http.Request form parsing, net/http/httputil.ReverseProxy, and mime/multipart.Reader.",
-          "uri": "https://go.dev/cl/870223",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "GO-2026-6612",
-          "severity": "critical",
-          "message": "The HTTP/2 server can refund connection-level flow control twice for the same data: Once when a client resets a stream (refunding data for any sent-but-unread portion of the stream), and again when a request handler reads the buffered data. A malicious client can exploit this to bypass the configured connection-level flow control limit (MaxReceiveBufferPerConnection). Total buffered data is still limited by the concurrent stream limit and stream-level flow control.",
-          "uri": "https://go.dev/cl/847187",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "GO-2026-6612",
-          "severity": "critical",
-          "message": "The HTTP/2 server can refund connection-level flow control twice for the same data: Once when a client resets a stream (refunding data for any sent-but-unread portion of the stream), and again when a request handler reads the buffered data. A malicious client can exploit this to bypass the configured connection-level flow control limit (MaxReceiveBufferPerConnection). Total buffered data is still limited by the concurrent stream limit and stream-level flow control.",
-          "uri": "https://go.dev/cl/847187",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9"
-        },
-        {
-          "ruleId": "GO-2026-6603",
-          "severity": "high",
-          "message": "When \"Trailer\" headers are sent by a client, the HTTP server internally uses the header values to populate the Request.Trailer map passed to the server handler. Because Request.Trailer is a map, each entry incurs memory overhead. For HTTP/2 servers, a malicious client can exploit this by sending a \"Trailer\" header that declares a large number of fields, causing the server to allocate a disproportionate amount of memory while bypassing Server.MaxHeaderValueCount and Server.MaxHeaderBytes limits. This exploit is not applicable for HTTP/1 servers, which do not support multiplexing a large number of requests over one TCP connection, and whose Server.MaxHeaderBytes are calculated differently.",
-          "uri": "https://go.dev/cl/847185",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "GO-2026-6603",
-          "severity": "high",
-          "message": "When \"Trailer\" headers are sent by a client, the HTTP server internally uses the header values to populate the Request.Trailer map passed to the server handler. Because Request.Trailer is a map, each entry incurs memory overhead. For HTTP/2 servers, a malicious client can exploit this by sending a \"Trailer\" header that declares a large number of fields, causing the server to allocate a disproportionate amount of memory while bypassing Server.MaxHeaderValueCount and Server.MaxHeaderBytes limits. This exploit is not applicable for HTTP/1 servers, which do not support multiplexing a large number of requests over one TCP connection, and whose Server.MaxHeaderBytes are calculated differently.",
-          "uri": "https://go.dev/cl/847185",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9"
-        },
-        {
-          "ruleId": "GO-2026-6611",
-          "severity": "high",
-          "message": "A malicious HTTP/2 peer can cause excessive CPU consumption in the client or server by opening a large number of streams and then sending many small SETTINGS frames containing SETTINGS_INITIAL_WINDOW_SIZE values.",
-          "uri": "https://go.dev/cl/847186",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "GO-2026-6611",
-          "severity": "high",
-          "message": "A malicious HTTP/2 peer can cause excessive CPU consumption in the client or server by opening a large number of streams and then sending many small SETTINGS frames containing SETTINGS_INITIAL_WINDOW_SIZE values.",
-          "uri": "https://go.dev/cl/847186",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9"
-        },
-        {
-          "ruleId": "GO-2026-6607",
-          "severity": "high",
-          "message": "Multiple ECH outer extension references are not permitted under RFC 9849; previously, a client could send a well-crafted packet that could trigger memory exhaustion in the server process by specifying multiple references.\n\nWe now reject these as malformed and curb the memory amplification vector as a result.",
-          "uri": "https://go.dev/cl/847312",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GO-2026-6608",
-          "severity": "high",
-          "message": "Parsing a multipart form can bypass memory limits and read an arbitrarily long line into memory when the remaining limit at the start of a part is less than 400 bytes.",
-          "uri": "https://go.dev/cl/847307",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GO-2026-7039",
-          "severity": "medium",
-          "message": "A Content-Disposition header containing a small field and/or file name in a long header value (filled with spaces or other parameters) pinned the entire header in memory while only counting the field and file name against parsing limits.",
-          "uri": "https://go.dev/cl/870224",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "GHSA-2v4p-qf9q-27wj",
-          "severity": "high",
-          "message": "gRPC-Go xDS servers: Denial of Service (DoS) via crash due to missing `:authority` and `Host` headers",
-          "uri": "https://github.com/advisories/GHSA-2v4p-qf9q-27wj",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.82.2"
-        },
-        {
-          "ruleId": "GO-2026-6604",
-          "severity": "critical",
-          "message": "On Windows, when the target of Root.Mkdir or Root.MkdirAll is a junction pointing to an empty location, the operation can create a directory at the junction target even when that target is located outside the root. This only applies to operations where the last path component is a junction (path/to/junction, but not path/junction/target).",
-          "uri": "https://go.dev/cl/847305",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GHSA-vp52-pcj8-j9qc",
-          "severity": "high",
-          "message": "gRPC-Go: Heap Memory Exhaustion (OOM) via HTTP/2 DATA Frame Fragmentation",
-          "uri": "https://github.com/advisories/GHSA-vp52-pcj8-j9qc",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.83.1"
-        },
-        {
-          "ruleId": "GO-2026-6617",
-          "severity": "high",
-          "message": "HTTP/2 servers could end up crashing due to inadvertently modifying its HPACK encoder concurrently. This happens because the server modifies the HPACK encoder from two goroutines without synchronization: one uses the encoder to encode a HEADERS frame as part of a response sent to a client and the other modifies the encoder's table size when handling a SETTINGS frame containing SETTINGS_HEADER_TABLE_SIZE that a client sends. A malicious client can repeatedly send a request while changing the header table size to crash the server.",
-          "uri": "https://go.dev/cl/847188",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "GO-2026-6617",
-          "severity": "high",
-          "message": "HTTP/2 servers could end up crashing due to inadvertently modifying its HPACK encoder concurrently. This happens because the server modifies the HPACK encoder from two goroutines without synchronization: one uses the encoder to encode a HEADERS frame as part of a response sent to a client and the other modifies the encoder's table size when handling a SETTINGS frame containing SETTINGS_HEADER_TABLE_SIZE that a client sends. A malicious client can repeatedly send a request while changing the header table size to crash the server.",
-          "uri": "https://go.dev/cl/847188",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9"
-        },
-        {
-          "ruleId": "GHSA-fpmh-frq8-7rj8",
-          "severity": "high",
-          "message": "compress zstd: Panic on two-block frames",
-          "uri": "https://github.com/advisories/GHSA-fpmh-frq8-7rj8",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/klauspost/compress",
-          "installedVersion": "v1.18.6",
-          "fixedVersion": "1.20.2"
-        },
-        {
-          "ruleId": "GO-2026-6613",
-          "severity": "high",
-          "message": "When an HTTP server handler sends a 2xx response to an HTTP/1 CONNECT request and returns without hijacking the connection, the server improperly continues to read and serve requests from the connection. Since a 2xx response to an HTTP/1 CONNECT converts the connection into a tunnel, the server should not treat the connection as continuing to contain HTTP.\n\nThe impact of this misbehavior is mostly limited to potential request smuggling, where an intermediate proxy considers the data on the connection to be tunneled and the server considers it to be HTTP.",
-          "uri": "https://go.dev/cl/847311",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GHSA-mgcc-cww5-fp2q",
-          "severity": "high",
-          "message": "Go JOSE: DoS when parsing JWKs that contain RSA keys",
-          "uri": "https://github.com/advisories/GHSA-mgcc-cww5-fp2q",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.6"
-        },
-        {
-          "ruleId": "GO-2026-6605",
-          "severity": "high",
-          "message": "When http.Transport sends an HTTP/1 CONNECT request with a non-empty Request.Body, it writes the body directly to the connection without framing after the request headers. If the server rejects the CONNECT request with a non-2xx keep-alive response, Transport returns the connection to the idle pool. Because CONNECT requests do not have a request body, the server may interpret the trailing body bytes as a subsequent pipelined HTTP/1.1 request on the connection, leaving the pooled connection desynchronized and causing the next caller that reuses it to read the response to the injected request. In reverse proxies (including httputil.ReverseProxy) that forward CONNECT requests through a shared Transport, this can lead to cross-user response poisoning.",
-          "uri": "https://go.dev/cl/847306",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GO-2026-6088",
-          "severity": "high",
-          "message": "Previously, DecodeElement would reset the depth counter causing it to never fire; this could lead to stack exhaustion.",
-          "uri": "https://go.dev/issue/80481",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-6090",
-          "severity": "high",
-          "message": "Handshake messages, such as KeyUpdate, are always considered as state-advancing, regardless of whether a handshake has been completed or not. As a result, a malicious client can keep sending KeyUpdate messages to force the server to keep performing key derivation operations indefinitely.",
-          "uri": "https://go.dev/issue/80528",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-5972",
-          "severity": "high",
-          "message": "Enforce a recursion limit in Unmarshal to prevent stack exhaustion when parsing deeply-nested, recursive structures.",
-          "uri": "https://go.dev/issue/80405",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-5942",
-          "severity": "high",
-          "message": "Parsing an invalid SVCB or HTTPS RR can panic when the size of a parameter value overflows the message buffer.",
-          "uri": "https://go.dev/cl/786345",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-5037",
-          "severity": "high",
-          "message": "(*x509.Certificate).VerifyHostname previously called matchHostnames in a loop over all DNS Subject Alternative Name (SAN) entries. This caused strings.Split(host, \".\") to execute repeatedly on the same input hostname.\n\nWith a large DNS SAN list, verification costs scaled quadratically based on the number of SAN entries multiplied by the hostname's label count. Because x509.Verify validates hostnames before building the certificate chain, this overhead occurred even for untrusted certificates.",
-          "uri": "https://go.dev/cl/783621",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.11, 1.26.4"
-        },
-        {
-          "ruleId": "GO-2026-6610",
-          "severity": "high",
-          "message": "Historically, we have been rather lax about malformed framing-related headers in our HTTP/2 implementation, as they cannot interfere with HTTP/2 framing. However, this makes it possible for our HTTP/2 implementation to forward responses containing such headers to an HTTP/1 client when acting as a reverse proxy. If the HTTP/1 client also does not behave strictly enough, this can result in response smuggling.",
-          "uri": "https://go.dev/cl/835145",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "GO-2026-6610",
-          "severity": "high",
-          "message": "Historically, we have been rather lax about malformed framing-related headers in our HTTP/2 implementation, as they cannot interfere with HTTP/2 framing. However, this makes it possible for our HTTP/2 implementation to forward responses containing such headers to an HTTP/1 client when acting as a reverse proxy. If the HTTP/1 client also does not behave strictly enough, this can result in response smuggling.",
-          "uri": "https://go.dev/cl/835145",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9"
-        },
-        {
-          "ruleId": "GO-2026-6354",
-          "severity": "high",
-          "message": "Previously, a channel registered in the mux's chanList is not usable until it is established. A malicious peer was able flood the channel's incomingRequests, deadlocking the entire connection.\n\nNow, we add an atomic established state, set when a channel becomes usable. Until such a time, handlePacket drops every packet other than the open confirmation/failure, without blocking and without tearing down the connection.",
-          "uri": "https://go.dev/issue/81316",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.56.0"
-        },
-        {
-          "ruleId": "GHSA-vwhp-8p66-mq4f",
-          "severity": "high",
-          "message": "containerd image-triggered daemon crash via malformed digest in subject-annotated descriptor",
-          "uri": "https://github.com/advisories/GHSA-vwhp-8p66-mq4f",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.3.7"
-        },
-        {
-          "ruleId": "GO-2026-6355",
-          "severity": "high",
-          "message": "Previously, after a channel has been established, a malicious peer could send crafted messages that would deadlock the entire connection.\n\nNow, we handle all RFC 4254 channel messages; global requests are handled explicitly. Then, treat all other messages as a protocol error and tear the connection down instead of buffering and blocking.",
-          "uri": "https://go.dev/issue/81317",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.56.0"
-        },
-        {
-          "ruleId": "GO-2026-5970",
-          "severity": "high",
-          "message": "A norm.Iter can enter an infinite loop when handling input containing invalid UTF-8 bytes.",
-          "uri": "https://go.dev/issue/80142",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/text",
-          "installedVersion": "v0.38.0",
-          "fixedVersion": "0.39.0"
-        },
-        {
-          "ruleId": "GO-2026-6218",
-          "severity": "medium",
-          "message": "Previously, resolving relative paths containing parent directory ('..') segments performed string conversions and buffer rewrites on each step, resulting in quadratic time complexity and high memory allocation overhead.\n\nNow, path resolution operates on a byte buffer using index-based backtracking for '..' segments, eliminating the quadratic time complexity and significantly reducing memory allocations.",
-          "uri": "https://go.dev/cl/803681",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-6809",
-          "severity": "medium",
-          "message": "On most platforms, Go uses the given system root certificates. However, in some narrower cases, the system trust stores may not be updated without further action.\n\nTo defend against the narrower set of cases that may remain affected, a denylist was added in crypto/x509 to return an error when calling Verify with any of the known intermediate certificates that are no longer considered to be trustworthy.",
-          "uri": "https://go.dev/cl/851047",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.10, 1.27.3"
-        },
-        {
-          "ruleId": "GHSA-hc8v-wwc9-vgxm",
-          "severity": "high",
-          "message": "go-git: Worktree operations may follow symlinks",
-          "uri": "https://github.com/advisories/GHSA-hc8v-wwc9-vgxm",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-git/go-git/v5",
-          "installedVersion": "v5.19.1",
-          "fixedVersion": "5.19.2"
-        },
-        {
-          "ruleId": "GHSA-q7gw-24fr-5p69",
-          "severity": "medium",
-          "message": "opentelemetry-go: AttributeValueLengthLimit is fully bypassed by attribute values composed of valid U+FFFD runes",
-          "uri": "https://github.com/advisories/GHSA-q7gw-24fr-5p69",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "go.opentelemetry.io/otel/trace",
-          "installedVersion": "v1.43.0",
-          "fixedVersion": "1.47.0"
-        },
-        {
-          "ruleId": "GO-2026-6859",
-          "severity": "medium",
-          "message": "For HTTP/1 servers, when MaxBytesReader's limit is exceeded, \"Connection: close\" header is automatically set without synchronization, which might race with another header being set explicitly in the server handler. As a result, an HTTP/1 server that utilizes MaxBytesReader or MaxBytesHandler can crash due to runtime panic if its handler reads the request body concurrently with writing the response header.",
-          "uri": "https://go.dev/cl/862185",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.11, 1.27.4"
-        },
-        {
-          "ruleId": "GHSA-qgq7-7hm3-q39j",
-          "severity": "medium",
-          "message": "go-git: Malicious reference names may modify files outside the reference storage",
-          "uri": "https://github.com/advisories/GHSA-qgq7-7hm3-q39j",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-git/go-git/v5",
-          "installedVersion": "v5.19.1",
-          "fixedVersion": "5.19.2"
-        },
-        {
-          "ruleId": "GO-2026-7049",
-          "severity": "low",
-          "message": "Under certain circumstances, an HTTPS proxy could observe the content of HTTPS requests sent by a net/http client. If the client is configured to use an https:// proxy, and the client sends an unencrypted HTTP request to some target host via the proxy, the encrypted connection to the proxy was improperly placed in the client connection pool under the address of the target host. A subsequent encrypted HTTPS request to that target would then be sent directly to the proxy.",
-          "uri": "https://go.dev/cl/865947",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "GHSA-pg57-6jwg-q645",
-          "severity": "medium",
-          "message": "Containerd has image-pull DoS via crafted OCI index graph amplification",
-          "uri": "https://github.com/advisories/GHSA-pg57-6jwg-q645",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.3.6"
-        },
-        {
-          "ruleId": "GO-2026-5856",
-          "severity": "medium",
-          "message": "Handshakes which used Encrypted Client Hello could be de-anonymized by a passive network observer due to a disclosure of pre-shared key identities in the unencrypted client hello.",
-          "uri": "https://go.dev/cl/775960",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.12, 1.26.5, 1.27.0-rc.2"
-        },
-        {
-          "ruleId": "GHSA-vvm8-gf78-28g4",
-          "severity": "medium",
-          "message": "Go JOSE: Panics in JSON parsing",
-          "uri": "https://github.com/advisories/GHSA-vvm8-gf78-28g4",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.5"
-        },
-        {
-          "ruleId": "GO-2026-5039",
-          "severity": "medium",
-          "message": "When returning errors, functions in the net/textproto package would include its input as part of the error. This might allow an attacker to inject misleading content to errors that are printed or logged.",
-          "uri": "https://go.dev/issue/79346",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.11, 1.26.4"
-        },
-        {
-          "ruleId": "GHSA-qc2q-p7wx-3px3",
-          "severity": "medium",
-          "message": "gRPC-Go: xDS RBAC HTTP Filter bypass via mixed-case Header Matching and gRFC A41 validation evasion",
-          "uri": "https://github.com/advisories/GHSA-qc2q-p7wx-3px3",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.83.1"
-        },
-        {
-          "ruleId": "GO-2026-6091",
-          "severity": "medium",
-          "message": "Previously, pathological inputs could close an unescaped '/' early, allowing for attack-controlled data to inject arbitrary content, potentially leading to XSS.",
-          "uri": "https://go.dev/issue/80435",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "GO-2026-4970",
-          "severity": "high",
-          "message": "On Unix systems, opening a file in an os.Root improperly follows symlinks to locations outside of the Root when the final path component of the a path is a symbolic link and the path ends in /.\n\nFor example, 'root.Open(\"symlink/\")' will open \"symlink\" even when \"symlink\" is a symbolic link pointing outside of the root.",
-          "uri": "https://go.dev/issue/79005",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.25.12, 1.26.5, 1.27.0-rc.2"
-        },
-        {
-          "ruleId": "GO-2026-6599",
-          "severity": "medium",
-          "message": "When a JavaScript template literal contains consecutive expressions, the context tracking state was not properly reset upon entering a new expression.\n\nWe now ensure that template-literal expression entries correctly reset context variables so all subsequent regular expression literals are accurately recognized and escaped.",
-          "uri": "https://go.dev/cl/839866",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "GO-2026-6600",
-          "severity": "medium",
-          "message": "A trusted template author may have previously written a valid template wherein the use of the 'yield' keyword would not be correctly escaped.\n\nWe now ensure that valid keyword uses are escaped and non-keyword uses are not escaped.",
-          "uri": "https://go.dev/cl/840925",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "go1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-19585",
-          "severity": "medium",
-          "message": "HashiCorp go-getter versions before 1.8.10 and go-getter/v2 versions before 2.2.5 are vulnerable to path traversal during S3 and GCS directory downloads, which may allow files to be written outside the requested destination. This vulnerability (CVE-2026-19585) is fixed in go-getter 1.8.10 and go-getter/v2 2.2.5.",
-          "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-19585",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/hashicorp/go-getter",
-          "installedVersion": "v1.8.6",
-          "fixedVersion": "1.8.10, 2.2.5"
-        },
-        {
-          "ruleId": "GHSA-rp3h-jf77-q9p4",
-          "severity": "medium",
-          "message": "containerd: Unpack DoS via repeated opaque whiteouts",
-          "uri": "https://github.com/advisories/GHSA-rp3h-jf77-q9p4",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.3.5"
-        },
-        {
-          "ruleId": "GHSA-7jxh-36q5-gcqv",
-          "severity": "medium",
-          "message": "containerd: CRI ExecSync Goroutine Leak Leads to Node-Level Denial of Service",
-          "uri": "https://github.com/advisories/GHSA-7jxh-36q5-gcqv",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.3.5"
-        },
-        {
-          "ruleId": "GHSA-7cfq-22r6-qp73",
-          "severity": "high",
-          "message": "Docker Engine insecure-registry fallback via malicious DNS responses",
-          "uri": "https://github.com/advisories/GHSA-7cfq-22r6-qp73",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "GHSA-8wmf-6v46-5gfg",
-          "severity": "low",
-          "message": "OpenTelemetry-Go: Exporter config logging may leak endpoint URLs in info logs",
-          "uri": "https://github.com/advisories/GHSA-8wmf-6v46-5gfg",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "go.opentelemetry.io/otel/sdk",
-          "installedVersion": "v1.43.0",
-          "fixedVersion": "1.45.0"
-        },
-        {
-          "ruleId": "CVE-2026-88922",
-          "severity": "medium",
-          "message": "The go-getter library up to versions 1.8.8 and 2.2.3 is vulnerable to a privilege escalation issue in its archive decompression handling that may allow a crafted archive to cause extracted files to be created with elevated permission bits. Where extraction is performed by a privileged user, this may allow a local actor to obtain the privileges of the extracting process. This vulnerability (CVE-2026-88922) is fixed in go-getter 1.8.9 and 2.2.4.",
-          "uri": "https://nvd.nist.gov/vuln/detail/CVE-2026-88922",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/hashicorp/go-getter",
-          "installedVersion": "v1.8.6",
-          "fixedVersion": "1.8.9, 2.2.4"
-        },
-        {
-          "ruleId": "GHSA-8r27-mm5g-38ww",
-          "severity": "high",
-          "message": "blakesmith/ar: Denial of service through negative archive-member size",
-          "uri": "https://github.com/advisories/GHSA-8r27-mm5g-38ww",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/blakesmith/ar",
-          "installedVersion": "v0.0.0-20190502131153-809d4375e1fb",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "GHSA-hrxh-6v49-42gf",
-          "severity": "high",
-          "message": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities",
-          "uri": "https://github.com/advisories/GHSA-hrxh-6v49-42gf",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.82.1"
-        },
-        {
-          "ruleId": "GO-2026-6813",
-          "severity": "unknown",
-          "message": "Parsing deeply nested JSON structures can exceed Go's stack limit, and decrypting a ciphertext with A128CBC-HS256, A192CBC-HS384, or A256CBC-HS512 can panic on untrusted input.",
-          "uri": "https://github.com/go-jose/go-jose/security/advisories/GHSA-6mp9-8xrw-74r4",
-          "findings": [
-            {
-              "file": "/grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.5"
-        }
-      ],
-      "summary": {
-        "critical": 4,
-        "high": 35,
-        "medium": 18,
-        "low": 2,
-        "negligible": 0,
-        "unknown": 1
-      }
-    },
-    {
-      "image": "anchore/grype:v0.115.0",
-      "image_digest": "sha256:decd87500a90c1e4faa1706f77b0b2cbc1d2f9364e976f1898ce9037de09cc3a",
-      "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:19:44Z",
-      "scope": "all-reported-vulnerabilities",
-      "results": [
-        {
-          "ruleId": "GHSA-8r27-mm5g-38ww",
-          "severity": "high",
-          "message": "blakesmith/ar: Denial of service through negative archive-member size",
-          "uri": "https://github.com/advisories/GHSA-8r27-mm5g-38ww",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/blakesmith/ar",
-          "installedVersion": "v0.0.0-20190502131153-809d4375e1fb",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "CVE-2026-95837",
-          "severity": "high",
-          "message": "github.com/containerd/containerd: containerd: Privilege escalation via crafted container checkpoint restore",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-95837",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.2.7, 2.3.4"
-        },
-        {
-          "ruleId": "CVE-2026-95839",
-          "severity": "high",
-          "message": "github.com/containerd/containerd/v2: containerd: Denial of Service via malformed image manifest digest",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-95839",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.2.10, 2.3.7, 2.4.2"
-        },
-        {
-          "ruleId": "CVE-2026-53493",
-          "severity": "medium",
-          "message": "github.com/containerd/containerd: containerd: Denial of Service via crafted OCI image index",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-53493",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.0.13, 2.2.9, 2.3.6, 2.4.1"
-        },
-        {
-          "ruleId": "CVE-2026-53495",
-          "severity": "medium",
-          "message": "github.com/containerd/containerd: containerd: Denial of Service via CRI ExecSync goroutine leak",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-53495",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.0.12, 2.2.8, 2.3.5"
-        },
-        {
-          "ruleId": "CVE-2026-95838",
-          "severity": "medium",
-          "message": "github.com/containerd/containerd: containerd: Denial of Service via repeated directory traversals during layer unpacking",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-95838",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/containerd/containerd/v2",
-          "installedVersion": "v2.3.2",
-          "fixedVersion": "2.0.12, 2.2.8, 2.3.5"
-        },
-        {
-          "ruleId": "CVE-2026-41567",
-          "severity": "high",
-          "message": "docker: Moby/Docker Engine: Arbitrary Code Execution via malicious container image and compressed archive upload",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-41567",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "CVE-2026-42306",
-          "severity": "high",
-          "message": "github.com/docker/docker: github.com/moby/moby: Moby container framework: Host file overwrite via race condition in docker cp mount setup",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-42306",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "CVE-2026-92543",
-          "severity": "high",
-          "message": "github.com/moby/moby: Docker Engine: Certificate verification bypass via flawed registry DNS check",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-92543",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "CVE-2026-33997",
-          "severity": "medium",
-          "message": "moby: docker: github.com/moby/moby: Moby: Privilege validation bypass during plugin installation",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-33997",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": "29.3.1"
-        },
-        {
-          "ruleId": "CVE-2026-41568",
-          "severity": "medium",
-          "message": "github.com/docker/docker: github.com/moby/moby: Moby: Denial of Service via race condition in docker cp mount setup",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-41568",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": ""
-        },
-        {
-          "ruleId": "CVE-2026-92542",
-          "severity": "medium",
-          "message": "github.com/moby/moby: Moby: Unauthorized traffic injection via forged VXLAN datagrams",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-92542",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/docker/docker",
-          "installedVersion": "v28.5.2+incompatible",
-          "fixedVersion": "25.0.19-0.20260930191804-250d0dd1b699"
-        },
-        {
-          "ruleId": "CVE-2026-71556",
-          "severity": "high",
-          "message": "github.com/go-git/go-git/v5: go-git: Arbitrary file read/write via symbolic link resolution",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-71556",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-git/go-git/v5",
-          "installedVersion": "v5.19.1",
-          "fixedVersion": "5.19.2"
-        },
-        {
-          "ruleId": "CVE-2026-71557",
-          "severity": "medium",
-          "message": "github.com/go-git/go-git: github.com/go-git/go-git/v5: go-git: Unauthorized file modification via directory traversal in reference names",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-71557",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-git/go-git/v5",
-          "installedVersion": "v5.19.1",
-          "fixedVersion": "5.19.2"
-        },
-        {
-          "ruleId": "CVE-2026-116587",
-          "severity": "high",
-          "message": "github.com/go-jose/go-jose: go-jose: Denial of Service via crafted RSA parameters in JWKs",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-116587",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.6"
-        },
-        {
-          "ruleId": "CVE-2026-116585",
-          "severity": "medium",
-          "message": "github.com/go-jose/go-jose: go-jose: Denial of Service via empty ciphertext buffer during JWE decryption",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-116585",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.5"
-        },
-        {
-          "ruleId": "CVE-2026-116586",
-          "severity": "medium",
-          "message": "github.com/go-jose/go-jose: go-jose: Denial of Service via deeply nested JSON parsing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-116586",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/go-jose/go-jose/v4",
-          "installedVersion": "v4.1.4",
-          "fixedVersion": "4.1.5"
-        },
-        {
-          "ruleId": "CVE-2026-116591",
-          "severity": "high",
-          "message": "github.com/klauspost/compress/zstd: klauspost/compress: Denial of Service via crafted zstd compressed input",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-116591",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/klauspost/compress",
-          "installedVersion": "v1.18.6",
-          "fixedVersion": "1.20.2"
-        },
-        {
-          "ruleId": "CVE-2026-63209",
-          "severity": "high",
-          "message": "github.com/klauspost/compress: klauspost/compress: Denial of Service via integer overflow in dictionary processing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-63209",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/klauspost/compress",
-          "installedVersion": "v1.18.6",
-          "fixedVersion": "1.18.7"
-        },
-        {
-          "ruleId": "CVE-2026-61801",
-          "severity": "medium",
-          "message": "github.com/moby/sys/user: moby/sys/user: Denial of Service via crafted user or group database files",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-61801",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "github.com/moby/sys/user",
-          "installedVersion": "v0.4.0",
-          "fixedVersion": "0.4.1"
-        },
-        {
-          "ruleId": "CVE-2026-128085",
-          "severity": "medium",
-          "message": "go.opentelemetry.io/otel/sdk: go.opentelemetry.io/otel/sdk/log: go.opentelemetry.io/otel/trace: OpenTelemetry-Go: Denial of Service via attribute truncation bypass using Unicode replacement characters",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-128085",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "go.opentelemetry.io/otel/sdk",
-          "installedVersion": "v1.43.0",
-          "fixedVersion": "1.47.0"
-        },
-        {
-          "ruleId": "CVE-2026-81870",
-          "severity": "low",
-          "message": "github.com/open-telemetry/opentelemetry-go: OpenTelemetry-Go: Information disclosure via exporter configuration logging",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-81870",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "go.opentelemetry.io/otel/sdk",
-          "installedVersion": "v1.43.0",
-          "fixedVersion": "1.45.0"
-        },
-        {
-          "ruleId": "CVE-2026-128085",
-          "severity": "medium",
-          "message": "go.opentelemetry.io/otel/sdk: go.opentelemetry.io/otel/sdk/log: go.opentelemetry.io/otel/trace: OpenTelemetry-Go: Denial of Service via attribute truncation bypass using Unicode replacement characters",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-128085",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "go.opentelemetry.io/otel/trace",
-          "installedVersion": "v1.43.0",
-          "fixedVersion": "1.47.0"
-        },
-        {
-          "ruleId": "CVE-2026-56854",
-          "severity": "high",
-          "message": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56854",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.55.0"
-        },
-        {
-          "ruleId": "CVE-2026-56855",
-          "severity": "medium",
-          "message": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56855",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.56.0"
-        },
-        {
-          "ruleId": "CVE-2026-78662",
-          "severity": "medium",
-          "message": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78662",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.56.0"
-        },
-        {
-          "ruleId": "GO-2026-5932",
-          "severity": "unknown",
-          "message": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues",
-          "uri": "",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/crypto",
-          "installedVersion": "v0.53.0",
-          "fixedVersion": "0.58.1-0.20261009181718-2f1f834330b2"
-        },
-        {
-          "ruleId": "CVE-2026-56864",
-          "severity": "high",
-          "message": "golang.org/x/mod/sumdb: golang.org/x/mod/sumdb: Integrity bypass via malicious GOSUMDB",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56864",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/mod",
-          "installedVersion": "v0.37.0",
-          "fixedVersion": "0.40.0"
-        },
-        {
-          "ruleId": "CVE-2026-56865",
-          "severity": "high",
-          "message": "golang.org/x/mod/sumdb/tlog: golang.org/x/mod/sumdb/tlog: Supply chain compromise via transparency log tile verification bypass",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56865",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/mod",
-          "installedVersion": "v0.37.0",
-          "fixedVersion": "0.40.0"
-        },
-        {
-          "ruleId": "CVE-2026-39821",
-          "severity": "high",
-          "message": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-39821",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.57.0"
-        },
-        {
-          "ruleId": "CVE-2026-78661",
-          "severity": "high",
-          "message": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service via crafted HTML input",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78661",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.62.0"
-        },
-        {
-          "ruleId": "CVE-2026-78669",
-          "severity": "high",
-          "message": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78669",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "CVE-2026-97044",
-          "severity": "high",
-          "message": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97044",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.64.0"
-        },
-        {
-          "ruleId": "CVE-2026-78659",
-          "severity": "medium",
-          "message": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78659",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "CVE-2026-78660",
-          "severity": "medium",
-          "message": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78660",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "CVE-2026-78663",
-          "severity": "medium",
-          "message": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78663",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "CVE-2026-97032",
-          "severity": "medium",
-          "message": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97032",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.60.0"
-        },
-        {
-          "ruleId": "CVE-2026-97045",
-          "severity": "medium",
-          "message": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting via improper namespace handling during HTML rendering",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97045",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.62.0"
-        },
-        {
-          "ruleId": "CVE-2026-97047",
-          "severity": "medium",
-          "message": "A malicious backend returning a very large number of trailers could ca ...",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97047",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/net",
-          "installedVersion": "v0.56.0",
-          "fixedVersion": "0.64.0"
-        },
-        {
-          "ruleId": "CVE-2026-56851",
-          "severity": "high",
-          "message": "golang.org/x/text: golang.org/x/text: Denial of Service via out-of-bounds slice error in Nickname profile",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56851",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/text",
-          "installedVersion": "v0.38.0",
-          "fixedVersion": "0.41.0"
-        },
-        {
-          "ruleId": "CVE-2026-56852",
-          "severity": "high",
-          "message": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56852",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "golang.org/x/text",
-          "installedVersion": "v0.38.0",
-          "fixedVersion": "0.39.0"
-        },
-        {
-          "ruleId": "CVE-2026-84304",
-          "severity": "high",
-          "message": "google.golang.org/grpc: gRPC-Go: Denial of Service via HTTP/2 DATA Frame Fragmentation",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-84304",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.83.1"
-        },
-        {
-          "ruleId": "CVE-2026-84445",
-          "severity": "high",
-          "message": "google.golang.org/grpc: gRPC-Go: Denial of Service via malformed RPC requests",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-84445",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e"
-        },
-        {
-          "ruleId": "GHSA-hrxh-6v49-42gf",
-          "severity": "high",
-          "message": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities",
-          "uri": "https://github.com/advisories/GHSA-hrxh-6v49-42gf",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.82.1"
-        },
-        {
-          "ruleId": "CVE-2026-84303",
-          "severity": "medium",
-          "message": "github.com/grpc/grpc-go: gRPC-Go: RBAC policy bypass and validation evasion via mixed-case header matching",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-84303",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "google.golang.org/grpc",
-          "installedVersion": "v1.80.0",
-          "fixedVersion": "1.83.1"
-        },
-        {
-          "ruleId": "CVE-2026-111943",
-          "severity": "high",
-          "message": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-111943",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.10, 1.27.3"
-        },
-        {
-          "ruleId": "CVE-2026-27145",
-          "severity": "high",
-          "message": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-27145",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.11, 1.26.4"
-        },
-        {
-          "ruleId": "CVE-2026-33818",
-          "severity": "high",
-          "message": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-33818",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-39821",
-          "severity": "high",
-          "message": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-39821",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-39822",
-          "severity": "high",
-          "message": "golang: Go os.Root: Symlink following vulnerability allows directory traversal",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-39822",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.12, 1.26.5, 1.27.0-rc.2"
-        },
-        {
-          "ruleId": "CVE-2026-42504",
-          "severity": "high",
-          "message": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-42504",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.11, 1.26.4"
-        },
-        {
-          "ruleId": "CVE-2026-46600",
-          "severity": "high",
-          "message": "golang.org/x/net/dns/dnsmessage: golang.org/x/net/dns/dnsmessage: Denial of Service via invalid DNS record parsing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-46600",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-56853",
-          "severity": "high",
-          "message": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56853",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-56858",
-          "severity": "high",
-          "message": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56858",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-56859",
-          "severity": "high",
-          "message": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56859",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-56860",
-          "severity": "high",
-          "message": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56860",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-56862",
-          "severity": "high",
-          "message": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56862",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
-        },
-        {
-          "ruleId": "CVE-2026-78667",
-          "severity": "high",
-          "message": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78667",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-78669",
-          "severity": "high",
-          "message": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78669",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-97031",
-          "severity": "high",
-          "message": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97031",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-97044",
-          "severity": "high",
-          "message": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97044",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "CVE-2026-97048",
-          "severity": "high",
-          "message": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97048",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "CVE-2026-97049",
-          "severity": "high",
-          "message": "A Content-Disposition header containing a small field and/or file name ...",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97049",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "CVE-2026-97053",
-          "severity": "high",
-          "message": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97053",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "CVE-2026-42505",
-          "severity": "medium",
-          "message": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-42505",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.12, 1.26.5, 1.27.0-rc.2"
-        },
-        {
-          "ruleId": "CVE-2026-42507",
-          "severity": "medium",
-          "message": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-42507",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.25.11, 1.26.4"
-        },
-        {
-          "ruleId": "CVE-2026-56866",
-          "severity": "medium",
-          "message": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56866",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-78659",
-          "severity": "medium",
-          "message": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78659",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-78660",
-          "severity": "medium",
-          "message": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78660",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-78663",
-          "severity": "medium",
-          "message": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-78663",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-94439",
-          "severity": "medium",
-          "message": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-94439",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-94440",
-          "severity": "medium",
-          "message": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-94440",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-94448",
-          "severity": "medium",
-          "message": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-94448",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-97030",
-          "severity": "medium",
-          "message": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97030",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-97032",
-          "severity": "medium",
-          "message": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97032",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
-        },
-        {
-          "ruleId": "CVE-2026-97047",
-          "severity": "medium",
-          "message": "A malicious backend returning a very large number of trailers could ca ...",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97047",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.12, 1.27.5"
-        },
-        {
-          "ruleId": "CVE-2026-97054",
-          "severity": "medium",
-          "message": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-97054",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.11, 1.27.4"
-        },
-        {
-          "ruleId": "CVE-2026-56857",
-          "severity": "low",
-          "message": "os: golang: golang: Directory traversal via Windows junction handling",
-          "uri": "https://avd.aquasec.com/nvd/cve-2026-56857",
-          "findings": [
-            {
-              "file": "grype",
-              "line": 0
-            }
-          ],
-          "package": "stdlib",
-          "installedVersion": "v1.26.3",
-          "fixedVersion": "1.26.9, 1.27.2"
         }
       ],
       "summary": {
         "critical": 0,
-        "high": 41,
-        "medium": 34,
-        "low": 2,
+        "high": 1,
+        "medium": 0,
+        "low": 0,
         "negligible": 0,
-        "unknown": 1
+        "unknown": 0
+      }
+    },
+    {
+      "image": "anchore/grype:v0.124.0",
+      "image_digest": "sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
+      "scanner": "trivy",
+      "scanned_at": "2026-12-28T14:54:32Z",
+      "scope": "all-reported-vulnerabilities",
+      "results": [
+        {
+          "ruleId": "CVE-2026-97044",
+          "severity": "high",
+          "message": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-97044",
+          "findings": [
+            {
+              "file": "grype",
+              "line": 0
+            }
+          ],
+          "package": "golang.org/x/net",
+          "installedVersion": "v0.63.0",
+          "fixedVersion": "0.64.0"
+        },
+        {
+          "ruleId": "CVE-2026-97047",
+          "severity": "medium",
+          "message": "A malicious backend returning a very large number of trailers could ca ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-97047",
+          "findings": [
+            {
+              "file": "grype",
+              "line": 0
+            }
+          ],
+          "package": "golang.org/x/net",
+          "installedVersion": "v0.63.0",
+          "fixedVersion": "0.64.0"
+        }
+      ],
+      "summary": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "negligible": 0,
+        "unknown": 0
       }
     },
     {
       "image": "aquasec/trivy:0.71.2",
       "image_digest": "sha256:f5d0e600ecda7449e2a9b272805aef698631d3bb3f3a739a750de2c6819acdc9",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:20:56Z",
+      "scanned_at": "2026-12-28T14:56:04Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -6528,7 +4503,7 @@
       "image": "aquasec/trivy:0.71.2",
       "image_digest": "sha256:f5d0e600ecda7449e2a9b272805aef698631d3bb3f3a739a750de2c6819acdc9",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:20:56Z",
+      "scanned_at": "2026-12-28T14:56:04Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -10505,7 +8480,7 @@
       "image": "cyfershepard/jellystat:latest",
       "image_digest": "sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:19:51Z",
+      "scanned_at": "2026-12-28T14:56:17Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -22460,7 +20435,7 @@
       "image": "cyfershepard/jellystat:latest",
       "image_digest": "sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:19:51Z",
+      "scanned_at": "2026-12-28T14:56:17Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -29617,7 +27592,7 @@
       "image": "eclipse-temurin:21-jdk",
       "image_digest": "sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:17:56Z",
+      "scanned_at": "2026-12-28T14:52:45Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -39402,7 +37377,7 @@
       "image": "eclipse-temurin:21-jdk",
       "image_digest": "sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:17:56Z",
+      "scanned_at": "2026-12-28T14:52:45Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -44339,7 +42314,7 @@
       "image": "eclipse-temurin:21-jre",
       "image_digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:16:19Z",
+      "scanned_at": "2026-12-28T14:52:35Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -51880,7 +49855,7 @@
       "image": "eclipse-temurin:21-jre",
       "image_digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:16:19Z",
+      "scanned_at": "2026-12-28T14:52:35Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -55497,7 +53472,7 @@
       "image": "fnsys/dockhand:latest",
       "image_digest": "sha256:ec63e06a52b4050c239f21a7d2206d4eb126a51193d71b5d68a8d69cbf83371f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:09:32Z",
+      "scanned_at": "2026-12-28T14:45:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -56009,7 +53984,7 @@
       "image": "fnsys/dockhand:latest",
       "image_digest": "sha256:ec63e06a52b4050c239f21a7d2206d4eb126a51193d71b5d68a8d69cbf83371f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:09:32Z",
+      "scanned_at": "2026-12-28T14:45:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -56056,7 +54031,7 @@
       "image": "ghcr.io/flaresolverr/flaresolverr:latest",
       "image_digest": "sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:22:05Z",
+      "scanned_at": "2026-12-28T14:57:44Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -280266,7 +278241,7 @@
       "image": "ghcr.io/flaresolverr/flaresolverr:latest",
       "image_digest": "sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:22:04Z",
+      "scanned_at": "2026-12-28T14:57:43Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -380140,6 +378115,96 @@
           "fixedVersion": ""
         },
         {
+          "ruleId": "CVE-2026-160589",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1607, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160589",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160590",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1606, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160590",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160591",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1608, a  ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160591",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160592",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1609, vi ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160592",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160593",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1610, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160593",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160641",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1611, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160641",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
           "ruleId": "CVE-2026-154491",
           "severity": "high",
           "message": "vim: Vim: Arbitrary command execution via unescaped newlines in omni-completion file paths",
@@ -381340,6 +379405,96 @@
           "fixedVersion": ""
         },
         {
+          "ruleId": "CVE-2026-160589",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1607, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160589",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160590",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1606, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160590",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160591",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1608, a  ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160591",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160592",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1609, vi ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160592",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160593",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1610, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160593",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160641",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1611, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160641",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-common",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
           "ruleId": "CVE-2026-154491",
           "severity": "high",
           "message": "vim: Vim: Arbitrary command execution via unescaped newlines in omni-completion file paths",
@@ -382529,6 +380684,96 @@
           "severity": "low",
           "message": "vim: Vim: Denial of Service via out-of-bounds write in terminal handling",
           "uri": "https://avd.aquasec.com/nvd/cve-2026-52859",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160589",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1607, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160589",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160590",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1606, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160590",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160591",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1608, a  ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160591",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160592",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1609, vi ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160592",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160593",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1610, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160593",
+          "findings": [
+            {
+              "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
+              "line": 0
+            }
+          ],
+          "package": "vim-runtime",
+          "installedVersion": "2:9.0.1378-2+deb12u2",
+          "fixedVersion": ""
+        },
+        {
+          "ruleId": "CVE-2026-160641",
+          "severity": "unknown",
+          "message": "Vim is an open source, command line text editor. Prior to 9.2.1611, th ...",
+          "uri": "https://avd.aquasec.com/nvd/cve-2026-160641",
           "findings": [
             {
               "file": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 (debian 12.15)",
@@ -383701,14 +381946,14 @@
         "medium": 1824,
         "low": 1075,
         "negligible": 0,
-        "unknown": 413
+        "unknown": 431
       }
     },
     {
       "image": "ghcr.io/homarr-labs/homarr:latest",
       "image_digest": "sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:08:08Z",
+      "scanned_at": "2026-12-28T14:43:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -390836,7 +389081,7 @@
       "image": "ghcr.io/homarr-labs/homarr:latest",
       "image_digest": "sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:08:07Z",
+      "scanned_at": "2026-12-28T14:43:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -394738,7 +392983,7 @@
       "image": "ghcr.io/immich-app/immich-machine-learning:release",
       "image_digest": "sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:11:43Z",
+      "scanned_at": "2026-12-28T14:47:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -411477,7 +409722,7 @@
       "image": "ghcr.io/immich-app/immich-machine-learning:release",
       "image_digest": "sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:11:43Z",
+      "scanned_at": "2026-12-28T14:47:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -417104,7 +415349,7 @@
       "image": "ghcr.io/immich-app/immich-server:release",
       "image_digest": "sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:10:11Z",
+      "scanned_at": "2026-12-28T14:45:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -433773,7 +432018,7 @@
       "image": "ghcr.io/immich-app/immich-server:release",
       "image_digest": "sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:10:11Z",
+      "scanned_at": "2026-12-28T14:45:14Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -444485,7 +442730,7 @@
       "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
       "image_digest": "sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:23:01Z",
+      "scanned_at": "2026-12-28T14:58:11Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -470384,7 +468629,7 @@
       "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
       "image_digest": "sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:23:01Z",
+      "scanned_at": "2026-12-28T14:58:10Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -486001,7 +484246,7 @@
       "image": "ghcr.io/wg-easy/wg-easy:14",
       "image_digest": "sha256:5f26407fd2ede54df76d63304ef184576a6c1bb73f934a58a11abdd852fab549",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:23:14Z",
+      "scanned_at": "2026-12-28T14:57:48Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -491553,7 +489798,7 @@
       "image": "ghcr.io/wg-easy/wg-easy:14",
       "image_digest": "sha256:5f26407fd2ede54df76d63304ef184576a6c1bb73f934a58a11abdd852fab549",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:23:14Z",
+      "scanned_at": "2026-12-28T14:57:48Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -495755,7 +494000,7 @@
       "image": "lancachenet/lancache-dns:latest",
       "image_digest": "sha256:cdafae5ae148319976d5a883973603f6b3968c1ffc3d01322401e36a1bb37795",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:07:26Z",
+      "scanned_at": "2026-12-28T14:43:03Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -509325,7 +507570,7 @@
       "image": "lancachenet/lancache-dns:latest",
       "image_digest": "sha256:cdafae5ae148319976d5a883973603f6b3968c1ffc3d01322401e36a1bb37795",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:07:26Z",
+      "scanned_at": "2026-12-28T14:43:03Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -514547,7 +512792,7 @@
       "image": "lancachenet/monolithic:latest",
       "image_digest": "sha256:d51b8de81f4476d91554f975f1d4816b33c1510283c800131b3a2dd9fe0e1529",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:07:16Z",
+      "scanned_at": "2026-12-28T14:43:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -527113,7 +525358,7 @@
       "image": "lancachenet/monolithic:latest",
       "image_digest": "sha256:d51b8de81f4476d91554f975f1d4816b33c1510283c800131b3a2dd9fe0e1529",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:07:16Z",
+      "scanned_at": "2026-12-28T14:43:12Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -531600,7 +529845,7 @@
       "image": "lscr.io/linuxserver/bazarr:latest",
       "image_digest": "sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:13:41Z",
+      "scanned_at": "2026-12-28T14:49:18Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -565360,7 +563605,7 @@
       "image": "lscr.io/linuxserver/bazarr:latest",
       "image_digest": "sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:13:41Z",
+      "scanned_at": "2026-12-28T14:49:18Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -565587,7 +563832,7 @@
       "image": "lscr.io/linuxserver/jellyfin:latest",
       "image_digest": "sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:11:49Z",
+      "scanned_at": "2026-12-28T14:47:35Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -571227,7 +569472,7 @@
       "image": "lscr.io/linuxserver/jellyfin:latest",
       "image_digest": "sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:11:49Z",
+      "scanned_at": "2026-12-28T14:47:35Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -573884,7 +572129,7 @@
       "image": "lscr.io/linuxserver/lidarr:latest",
       "image_digest": "sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:10:38Z",
+      "scanned_at": "2026-12-28T14:47:08Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -579710,7 +577955,7 @@
       "image": "lscr.io/linuxserver/lidarr:latest",
       "image_digest": "sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:10:38Z",
+      "scanned_at": "2026-12-28T14:47:08Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -580417,7 +578662,7 @@
       "image": "lscr.io/linuxserver/prowlarr:latest",
       "image_digest": "sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:12:06Z",
+      "scanned_at": "2026-12-28T14:48:34Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -581208,7 +579453,7 @@
       "image": "lscr.io/linuxserver/prowlarr:latest",
       "image_digest": "sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:12:06Z",
+      "scanned_at": "2026-12-28T14:48:34Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -581315,7 +579560,7 @@
       "image": "lscr.io/linuxserver/qbittorrent:latest",
       "image_digest": "sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:15:38Z",
+      "scanned_at": "2026-12-28T14:50:51Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -582052,7 +580297,7 @@
       "image": "lscr.io/linuxserver/qbittorrent:latest",
       "image_digest": "sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:15:38Z",
+      "scanned_at": "2026-12-28T14:50:51Z",
       "scope": "all-reported-vulnerabilities",
       "results": [],
       "summary": {
@@ -582068,7 +580313,7 @@
       "image": "lscr.io/linuxserver/radarr:latest",
       "image_digest": "sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:14:02Z",
+      "scanned_at": "2026-12-28T14:50:34Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -583429,7 +581674,7 @@
       "image": "lscr.io/linuxserver/radarr:latest",
       "image_digest": "sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:14:02Z",
+      "scanned_at": "2026-12-28T14:50:34Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -583986,7 +582231,7 @@
       "image": "lscr.io/linuxserver/sonarr:latest",
       "image_digest": "sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:15:33Z",
+      "scanned_at": "2026-12-28T14:50:42Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -585822,7 +584067,7 @@
       "image": "lscr.io/linuxserver/sonarr:latest",
       "image_digest": "sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:15:32Z",
+      "scanned_at": "2026-12-28T14:50:42Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -586754,7 +584999,7 @@
       "image": "portainer/portainer-ce:latest",
       "image_digest": "sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:18:11Z",
+      "scanned_at": "2026-12-28T14:54:00Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -586876,7 +585121,7 @@
       "image": "portainer/portainer-ce:latest",
       "image_digest": "sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:18:11Z",
+      "scanned_at": "2026-12-28T14:54:00Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -587103,7 +585348,7 @@
       "image": "postgres:15-alpine",
       "image_digest": "sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:19:22Z",
+      "scanned_at": "2026-12-28T14:54:10Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -587315,7 +585560,7 @@
       "image": "postgres:15-alpine",
       "image_digest": "sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:19:22Z",
+      "scanned_at": "2026-12-28T14:54:10Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -588517,7 +586762,7 @@
       "image": "python:3.12-alpine",
       "image_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:21:17Z",
+      "scanned_at": "2026-12-28T14:55:54Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -589377,7 +587622,7 @@
       "image": "python:3.12-alpine",
       "image_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:21:17Z",
+      "scanned_at": "2026-12-28T14:55:54Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -589694,7 +587939,7 @@
       "image": "valkey/valkey:9",
       "image_digest": "sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:13:41Z",
+      "scanned_at": "2026-12-28T14:48:54Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -595650,7 +593895,7 @@
       "image": "valkey/valkey:9",
       "image_digest": "sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:13:41Z",
+      "scanned_at": "2026-12-28T14:48:54Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -599087,7 +597332,7 @@
       "image": "valkey/valkey@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "image_digest": "sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "scanner": "grype",
-      "scanned_at": "2026-12-28T12:17:23Z",
+      "scanned_at": "2026-12-28T14:52:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
@@ -611371,7 +609616,7 @@
       "image": "valkey/valkey@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "image_digest": "sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411",
       "scanner": "trivy",
-      "scanned_at": "2026-12-28T12:17:22Z",
+      "scanned_at": "2026-12-28T14:52:41Z",
       "scope": "all-reported-vulnerabilities",
       "results": [
         {
