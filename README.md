@@ -12,6 +12,12 @@ Defensive vulnerability reports for **27 public registry image references**, sca
 
 Historical Dockhand report `vulnerabilities-local-2026-08-02.sarif` (10,714 findings; 29 image references) is retained unchanged. `media-stack-desktop-3d:latest` and the bare local `sha256:31858291811926ca36b67d469fe26901e0af7ea46e4fb22ffd3c731705ee882c` were local historical references, not publicly resolvable registry targets; their current state is **NOT SCANNED**. The legacy `.sarif.gz` suffix does not make that historical file gzip-compressed. Do not treat archived analysis as fresh, or dismiss legacy alerts before comparing replacements. GitHub's old Dockhand/Grype + Trivy configurations are a separate historical reconciliation after verified new uploads.
 
+## Safe SARIF preparation and SQL export
+
+The CLI accepts only a scanner selection and image identity. Input and output paths are fixed inside the checkout; arbitrary paths, traversal and symlink paths are rejected. The hosted workflow prepares `results/trivy.sarif` or `results/grype.sarif`, and writes only the corresponding new shard directory under `results/`. Example: `python3 -B scripts/sarif_partition.py --scanner trivy --image example/image:1`. For the archived report, create an empty `results/` directory and use `--scanner dockhand --dockhand-images` for offline validation only, not a new scan.
+
+The generated SQL uses query-local CTE catalogs and a single INSERT SELECT to preserve all rows without duplicating image, scanner and time literals. It does not change the target schema or remove rows. The regression tests execute the SQL in isolated in-memory SQLite.
+
 ## Local report tests (no Docker required)
 
 ```sh

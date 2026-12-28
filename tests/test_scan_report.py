@@ -1,3 +1,4 @@
+import collections
 import json
 import sqlite3
 import tempfile
@@ -69,6 +70,47 @@ class Reports(unittest.TestCase):
         db.executescript(sql_report(report))
         self.assertEqual(db.execute("SELECT critical_count, high_count, medium_count, low_count FROM vulnerability_scans").fetchone(), (1, 1, 1, 1))
         self.assertIn("package's test", json.loads(db.execute("SELECT vulnerabilities FROM vulnerability_scans").fetchone()[0])[0]["message"])
+
+    def test_normalized_sql_preserves_all_rows_and_literals(self):
+        shared_time = "2026-12-28T10:00:00Z"
+        scans = []
+        for image in ("one'--", "two", "three"):
+            for scanner in ("trivy", "grype"):
+                sample = normalize(self.sample(), image)
+                sample.update(scanner=scanner, scanned_at=shared_time)
+                scans.append(sample)
+        report = {"images_scanned": 3, "images": scans}
+        sql = sql_report(report)
+        self.assertEqual(sql.count("'trivy'"), 1)
+        self.assertEqual(sql.count("'grype'"), 1)
+        self.assertEqual(sql.count("'2026-12-28T10:00:00Z'"), 1)
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE vulnerability_scans (environment_id, image_id, image_name, scanner, scanned_at, scan_duration, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities, error, created_at)")
+        db.executescript(sql)
+        rows = db.execute("SELECT * FROM vulnerability_scans ORDER BY image_id, scanner").fetchall()
+        self.assertEqual(len(rows), len(scans))
+        for row, scan in zip(rows, sorted(scans, key=lambda x: (x['image'], x['scanner'])), strict=True):
+            self.assertEqual(row[:12], (1, scan['image'], scan['image'], scan['scanner'], shared_time, 0, *[scan['summary'][key] for key in SEVERITIES]))
+            self.assertEqual(json.loads(row[12]), scan['results'])
+            self.assertEqual(row[13:], (None, shared_time))
+
+
+    def test_published_sql_matches_current_full_report(self):
+        root = Path(__file__).resolve().parents[1]
+        merged = json.loads((root / "merged-scans.json").read_text(encoding="utf-8"))
+        schema = "CREATE TABLE vulnerability_scans (environment_id, image_id, image_name, scanner, scanned_at, scan_duration, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities, error, created_at)"
+
+        def load_rows(sql):
+            with sqlite3.connect(":memory:") as db:
+                db.execute(schema)
+                db.executescript(sql)
+                return collections.Counter(db.execute("SELECT * FROM vulnerability_scans").fetchall())
+
+        original = load_rows((root / "dockhand-import.sql").read_text(encoding="utf-8"))
+        regenerated = load_rows(sql_report(merged))
+        self.assertEqual(original, regenerated)
+        self.assertEqual(sum(regenerated.values()), merged["scan_count"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -165,6 +167,45 @@ class SARIFPartition(unittest.TestCase):
         m = sp.partition(self.src, self.out, "grype", "docker.io/image:v1")
         self.assertTrue(all("/grype/" in item["category"] for item in m["uploads"]))
         self.verify(m, original)
+
+    def _invoke_cli(self, *args):
+        script = Path(sp.__file__).resolve()
+        return subprocess.run([sys.executable, "-B", str(script), *args], cwd=self.root, capture_output=True, text=True)
+
+    def test_cli_uses_only_fixed_workflow_paths(self):
+        results = self.root / "results"
+        results.mkdir()
+        (results / "trivy.sarif").write_text(json.dumps(sarif([result(1)])))
+        outcome = self._invoke_cli("--scanner", "trivy", "--image", "example/image:1")
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        self.assertEqual(json.loads(outcome.stdout)["input_result_count"], 1)
+        self.assertTrue((results / "trivy-shards/manifest.json").is_file())
+
+    def test_cli_rejects_arbitrary_input_output_and_scanner_paths(self):
+        for args in [("../outside.sarif", "../outside", "--scanner", "trivy", "--image", "x"),
+                     ("--scanner", "../../outside", "--image", "x"),
+                     ("--scanner", "/tmp/outside", "--image", "x")]:
+            with self.subTest(args=args):
+                self.assertNotEqual(self._invoke_cli(*args).returncode, 0)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_cli_rejects_symlink_source_parent_and_destination(self):
+        results = self.root / "results"
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "trivy.sarif").write_text(json.dumps(sarif([result(1)])))
+        results.symlink_to(outside, target_is_directory=True)
+        args = ("--scanner", "trivy", "--image", "x")
+        self.assertNotEqual(self._invoke_cli(*args).returncode, 0)
+        results.unlink()
+        results.mkdir()
+        (results / "trivy.sarif").symlink_to(outside / "trivy.sarif")
+        self.assertNotEqual(self._invoke_cli(*args).returncode, 0)
+        (results / "trivy.sarif").unlink()
+        (results / "trivy.sarif").write_text(json.dumps(sarif([result(1)])))
+        (results / "trivy-shards").symlink_to(outside, target_is_directory=True)
+        self.assertNotEqual(self._invoke_cli(*args).returncode, 0)
+        self.assertEqual(list(outside.iterdir()), [outside / "trivy.sarif"])
 
     def test_historical_10714_dockhand_results_by_image(self):
         fixture = Path(__file__).resolve().parents[1] / "vulnerabilities-local-2026-08-02.sarif"

@@ -42,31 +42,33 @@ def findings_trivy(report):
                    "installedVersion": vuln.get("InstalledVersion", ""), "fixedVersion": vuln.get("FixedVersion", "")}
 
 
+def _grype_match(match):
+    if not isinstance(match, dict) or not isinstance(match.get("vulnerability"), dict) or not isinstance(match.get("artifact"), dict):
+        raise ValueError("Invalid Grype match")
+    v, a = match["vulnerability"], match["artifact"]
+    if not v.get("id"):
+        raise ValueError("Missing Grype vulnerability ID")
+    fix = v.get("fix") or {}
+    versions = fix.get("versions") or []
+    if not isinstance(versions, list) or not all(isinstance(x, str) for x in versions):
+        raise ValueError("Invalid Grype fix versions")
+    locations = a.get("locations") or []
+    return {"ruleId": v["id"], "severity": severity_of(v.get("severity")),
+            "message": v.get("description") or "", "uri": v.get("dataSource", ""),
+            "findings": [{"file": loc.get("path") or loc.get("accessPath") or "", "line": 0} for loc in locations],
+            "package": a.get("name", ""), "installedVersion": a.get("version", ""),
+            "fixedVersion": ", ".join(versions)}
+
+
 def findings_grype(report):
     if not isinstance(report, dict) or not isinstance(report.get("matches"), list) or not isinstance(report.get("descriptor"), dict):
         raise ValueError("Invalid or incomplete Grype JSON report")
     if report["descriptor"].get("name", "").lower() != "grype":
         raise ValueError("Wrong Grype tool identity")
-    # Grype emits ignoredMatches if a configured ignore rule would suppress a
-    # result. Do not silently publish an incomplete scan as full coverage.
     if report.get("ignoredMatches"):
         raise ValueError("Grype report contains ignored matches; full scan required")
     for match in report["matches"]:
-        if not isinstance(match, dict) or not isinstance(match.get("vulnerability"), dict) or not isinstance(match.get("artifact"), dict):
-            raise ValueError("Invalid Grype match")
-        v, a = match["vulnerability"], match["artifact"]
-        if not v.get("id"):
-            raise ValueError("Missing Grype vulnerability ID")
-        fix = v.get("fix") or {}
-        versions = fix.get("versions") or []
-        if not isinstance(versions, list) or not all(isinstance(x, str) for x in versions):
-            raise ValueError("Invalid Grype fix versions")
-        locations = a.get("locations") or []
-        yield {"ruleId": v["id"], "severity": severity_of(v.get("severity")),
-               "message": v.get("description") or "", "uri": v.get("dataSource", ""),
-               "findings": [{"file": loc.get("path") or loc.get("accessPath") or "", "line": 0} for loc in locations],
-               "package": a.get("name", ""), "installedVersion": a.get("version", ""),
-               "fixedVersion": ", ".join(versions)}
+        yield _grype_match(match)
 
 
 def normalize(report, image, scanner="trivy", digest=None):
@@ -123,19 +125,54 @@ def sql_string(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
+def _sql_catalog(values):
+    """Use each literal once and reference it by an integer foreign key."""
+    unique = sorted(set(values))
+    lookup = {value: index for index, value in enumerate(unique)}
+    rows = [f"({lookup[value]}, {sql_string(value)})" for value in unique]
+    return lookup, ",\n  ".join(rows)
+
+
+def _sql_scan_values(scan, image_ids, scanner_ids, timestamp_ids):
+    summary = scan["summary"]
+    values = [image_ids[scan["image"]], scanner_ids[scan["scanner"]], timestamp_ids[scan["scanned_at"]],
+              *[summary.get(key, 0) for key in SEVERITIES],
+              sql_string(json.dumps(scan["results"], separators=(",", ":")))]
+    return "(" + ", ".join(map(str, values)) + ")"
+
+
 def sql_report(merged):
-    lines = ["-- Auto-generated from complete scanner results; no ignored unfixed vulnerabilities",
+    """Generate a portable SQLite statement with normalized shared literals.
+
+    CTEs are query-local; no schema alteration, temporary table or data deletion.
+    The destination still receives the identical full scan rows.
+    """
+    scans = merged["images"]
+    notes = ["-- Auto-generated from complete scanner results; no ignored unfixed vulnerabilities",
              "-- Environment: local (id=1); import only after review",
-             f"-- Images scanned: {merged['images_scanned']}; scan records: {len(merged['images'])}"]
-    for scan in merged["images"]:
-        s = scan["summary"]
-        vals = [1, sql_string(scan["image"]), sql_string(scan["image"]),
-                sql_string(scan["scanner"]), sql_string(scan["scanned_at"]), 0,
-                *[s.get(k, 0) for k in SEVERITIES],
-                sql_string(json.dumps(scan["results"], separators=(",", ":"))),
-                "NULL", sql_string(scan["scanned_at"])]
-        lines.append("INSERT INTO vulnerability_scans (environment_id, image_id, image_name, scanner, scanned_at, scan_duration, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities, error, created_at) VALUES (" + ", ".join(map(str, vals)) + ");")
-    return "\n".join(lines) + "\n"
+             f"-- Images scanned: {merged['images_scanned']}; scan records: {len(scans)}"]
+    if not scans:
+        return "\n".join(notes) + "\n"
+    image_ids, images = _sql_catalog(scan["image"] for scan in scans)
+    scanner_ids, scanners = _sql_catalog(scan["scanner"] for scan in scans)
+    timestamp_ids, timestamps = _sql_catalog(scan["scanned_at"] for scan in scans)
+    records = ",\n  ".join(_sql_scan_values(scan, image_ids, scanner_ids, timestamp_ids) for scan in scans)
+    return "\n".join(notes) + f"""
+WITH
+  images(id, value) AS (VALUES
+  {images}),
+  scanners(id, value) AS (VALUES
+  {scanners}),
+  scan_times(id, value) AS (VALUES
+  {timestamps}),
+  scans(image_key, scanner_key, time_key, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities) AS (VALUES
+  {records})
+INSERT INTO vulnerability_scans (environment_id, image_id, image_name, scanner, scanned_at, scan_duration, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities, error, created_at)
+SELECT 1, images.value, images.value, scanners.value, scan_times.value, 0, scans.critical_count, scans.high_count, scans.medium_count, scans.low_count, scans.negligible_count, scans.unknown_count, scans.vulnerabilities, NULL, scan_times.value
+FROM scans JOIN images ON scans.image_key = images.id
+JOIN scanners ON scans.scanner_key = scanners.id
+JOIN scan_times ON scans.time_key = scan_times.id;
+"""
 
 
 def main():

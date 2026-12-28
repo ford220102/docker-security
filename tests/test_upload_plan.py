@@ -2,9 +2,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch, Mock
 from scripts.sarif_partition import partition
 from scripts.scan_report import normalize
-from scripts.upload_sarif import plan
+from scripts.upload_sarif import plan, _submit_batch, _poll_batch
 
 class UploadPlan(unittest.TestCase):
     def build(self, root):
@@ -18,6 +19,29 @@ class UploadPlan(unittest.TestCase):
     def test_complete_plan_and_empty_slots(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);image=self.build(root);uploads=plan(root,[image]);self.assertEqual(len(uploads),4);self.assertEqual(sum(r[2] for r in uploads),2);self.assertEqual(len({r[1] for r in uploads}),4)
+
+    def test_all_shards_frozen_before_first_network_request(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            image = self.build(root)
+            uploads = plan(root, [image])
+            last = uploads[-1][0]
+            last.write_bytes(last.read_bytes() + b" ")
+            with patch("scripts.upload_sarif.api") as api:
+                with self.assertRaisesRegex(ValueError, "changed after planning"):
+                    _submit_batch(uploads, "example/repo", "a" * 40, "refs/heads/main", [], Mock())
+                api.assert_not_called()
+
+    def test_ingestion_status_is_required(self):
+        receipt = [{"category": "a", "id": "1", "status": "submitted"}]
+        with patch("scripts.upload_sarif.api", return_value={"processing_status": "complete"}), patch("scripts.upload_sarif.time.sleep"):
+            _poll_batch("example/repo", receipt, Mock())
+        self.assertEqual(receipt[0]["status"], "complete")
+        for response in ({"processing_status": "failed", "errors": ["bad"]}, {"processing_status": "pending"}):
+            receipt[0]["status"] = "submitted"
+            with patch("scripts.upload_sarif.api", return_value=response), patch("scripts.upload_sarif.time.sleep"):
+                with self.assertRaises(RuntimeError):
+                    _poll_batch("example/repo", receipt, Mock())
 
     def test_missing_modified_or_count_mismatch_fails_before_upload(self):
         with tempfile.TemporaryDirectory() as d:
