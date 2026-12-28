@@ -19,6 +19,8 @@ except ImportError:  # standalone CLI in GitHub Actions
     from sarif_partition import MAX_GZIP_BYTES, MAX_RESULTS, category_prefix, parse_sarif
     from scan_report import merge, read_json, SCANNERS
 
+UNSAFE_MANIFEST_PATH = "unsafe SARIF manifest path"
+
 
 def _manifest_identity(manifest, path, expected, seen):
     rows = manifest["uploads"]
@@ -42,9 +44,9 @@ def _safe_shard_file(path, relative_name):
     relative = Path(relative_name)
     file = path.parent / relative
     if relative.is_absolute() or len(relative.parts) != 1 or relative.suffix != ".sarif":
-        raise ValueError("unsafe SARIF manifest path")
+        raise ValueError(UNSAFE_MANIFEST_PATH)
     if file.is_symlink() or file.resolve().parent != path.parent.resolve() or not file.is_file():
-        raise ValueError("unsafe SARIF manifest path")
+        raise ValueError(UNSAFE_MANIFEST_PATH)
     return file
 
 
@@ -69,7 +71,7 @@ def _validate_shard(path, row, tool, categories):
 
 def _manifest_uploads(path, expected, seen, scans, categories):
     if path.is_symlink():
-        raise ValueError("unsafe SARIF manifest path")
+        raise ValueError(UNSAFE_MANIFEST_PATH)
     manifest = read_json(path)
     pair = _manifest_identity(manifest, path, expected, seen)
     uploads = [_validate_shard(path, row, manifest["tool"], categories) for row in manifest["uploads"]]
