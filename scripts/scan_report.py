@@ -1,63 +1,132 @@
-"""Preserve Trivy's actual severity and reject incomplete scan reports."""
+"""Keep every vulnerability from both scanners and reject incomplete reports."""
 import argparse
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 SEVERITIES = ("critical", "high", "medium", "low", "negligible", "unknown")
+SCANNERS = ("trivy", "grype")
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
 
 def write_json(path, data):
     Path(path).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
-def normalize(report, image):
-    if not isinstance(report, dict) or report.get("SchemaVersion") != 2:
-        raise ValueError("Invalid Trivy JSON report")
-    if "Results" not in report or not isinstance(report["Results"], list):
-        raise ValueError("Trivy report has no Results array")
-    summary = dict.fromkeys(SEVERITIES, 0)
-    findings = []
-    for target in report["Results"]:
-        for vuln in target.get("Vulnerabilities") or []:
-            severity = str(vuln.get("Severity", "UNKNOWN")).lower()
-            if severity not in summary:
-                severity = "unknown"
-            summary[severity] += 1
-            findings.append({
-                "ruleId": vuln.get("VulnerabilityID", ""),
-                "severity": severity,
-                "message": vuln.get("Title") or vuln.get("Description") or "",
-                "uri": vuln.get("PrimaryURL", ""),
-                "findings": [{"file": target.get("Target", ""), "line": 0}],
-                "package": vuln.get("PkgName", ""),
-                "installedVersion": vuln.get("InstalledVersion", ""),
-                "fixedVersion": vuln.get("FixedVersion", ""),
-            })
-    return {"image": image, "scanner": "trivy", "scanned_at": timestamp(),
-            "scope": "fixable-vulnerabilities", "results": findings, "summary": summary}
 
-def merge(paths, expected):
-    images = [read_json(p) for p in paths]
-    names = {x["image"] for x in images}
-    if len(images) != expected or len(names) != expected:
-        raise ValueError(f"Incomplete or duplicate scan artifacts: expected {expected}, received {len(images)} ({len(names)} unique)")
-    for x in images:
-        if not x.get("scanned_at") or sum(x["summary"].values()) != len(x["results"]):
-            raise ValueError("Invalid scan summary or timestamp")
-    return {"version": "1.2.0", "timestamp": timestamp(), "images_scanned": len(images), "images": images}
+def severity_of(value):
+    value = str(value or "unknown").lower()
+    return value if value in SEVERITIES else "unknown"
+
+
+def findings_trivy(report):
+    if not isinstance(report, dict) or report.get("SchemaVersion") != 2 or not isinstance(report.get("Results"), list):
+        raise ValueError("Invalid or incomplete Trivy JSON report")
+    for target in report["Results"]:
+        if not isinstance(target, dict) or (target.get("Vulnerabilities") is not None and not isinstance(target["Vulnerabilities"], list)):
+            raise ValueError("Invalid Trivy target")
+        for vuln in target.get("Vulnerabilities") or []:
+            if not isinstance(vuln, dict) or not vuln.get("VulnerabilityID"):
+                raise ValueError("Invalid Trivy vulnerability")
+            yield {"ruleId": vuln["VulnerabilityID"], "severity": severity_of(vuln.get("Severity")),
+                   "message": vuln.get("Title") or vuln.get("Description") or "", "uri": vuln.get("PrimaryURL", ""),
+                   "findings": [{"file": target.get("Target", ""), "line": 0}], "package": vuln.get("PkgName", ""),
+                   "installedVersion": vuln.get("InstalledVersion", ""), "fixedVersion": vuln.get("FixedVersion", "")}
+
+
+def findings_grype(report):
+    if not isinstance(report, dict) or not isinstance(report.get("matches"), list) or not isinstance(report.get("descriptor"), dict):
+        raise ValueError("Invalid or incomplete Grype JSON report")
+    if report["descriptor"].get("name", "").lower() != "grype":
+        raise ValueError("Wrong Grype tool identity")
+    # Grype emits ignoredMatches if a configured ignore rule would suppress a
+    # result. Do not silently publish an incomplete scan as full coverage.
+    if report.get("ignoredMatches"):
+        raise ValueError("Grype report contains ignored matches; full scan required")
+    for match in report["matches"]:
+        if not isinstance(match, dict) or not isinstance(match.get("vulnerability"), dict) or not isinstance(match.get("artifact"), dict):
+            raise ValueError("Invalid Grype match")
+        v, a = match["vulnerability"], match["artifact"]
+        if not v.get("id"):
+            raise ValueError("Missing Grype vulnerability ID")
+        fix = v.get("fix") or {}
+        versions = fix.get("versions") or []
+        if not isinstance(versions, list) or not all(isinstance(x, str) for x in versions):
+            raise ValueError("Invalid Grype fix versions")
+        locations = a.get("locations") or []
+        yield {"ruleId": v["id"], "severity": severity_of(v.get("severity")),
+               "message": v.get("description") or "", "uri": v.get("dataSource", ""),
+               "findings": [{"file": loc.get("path") or loc.get("accessPath") or "", "line": 0} for loc in locations],
+               "package": a.get("name", ""), "installedVersion": a.get("version", ""),
+               "fixedVersion": ", ".join(versions)}
+
+
+def normalize(report, image, scanner="trivy", digest=None):
+    if scanner not in SCANNERS or not isinstance(image, str) or not image:
+        raise ValueError("Unknown scan identity")
+    if digest is not None and not DIGEST.fullmatch(digest):
+        raise ValueError("Invalid immutable image digest")
+    findings = list((findings_trivy if scanner == "trivy" else findings_grype)(report))
+    summary = dict.fromkeys(SEVERITIES, 0)
+    for finding in findings:
+        summary[finding["severity"]] += 1
+    return {"image": image, "image_digest": digest, "scanner": scanner, "scanned_at": timestamp(),
+            "scope": "all-reported-vulnerabilities", "results": findings, "summary": summary}
+
+
+def validate(scan, require_digest=False):
+    if not isinstance(scan, dict) or scan.get("scanner") not in SCANNERS or not scan.get("image") or not scan.get("scanned_at"):
+        raise ValueError("Invalid scan identity")
+    results = scan.get("results")
+    summary = scan.get("summary")
+    if not isinstance(results, list) or not isinstance(summary, dict) or set(summary) != set(SEVERITIES):
+        raise ValueError("Invalid scan summary or findings")
+    if any(type(n) is not int or n < 0 for n in summary.values()):
+        raise ValueError("Invalid scan counters")
+    recalculated = dict.fromkeys(SEVERITIES, 0)
+    for result in results:
+        if not isinstance(result, dict) or not result.get("ruleId") or result.get("severity") not in recalculated:
+            raise ValueError("Invalid result identity/severity")
+        recalculated[result["severity"]] += 1
+    if recalculated != summary:
+        raise ValueError("Scan summary mismatch")
+    if require_digest and (not isinstance(scan.get("image_digest"), str) or not DIGEST.fullmatch(scan["image_digest"])):
+        raise ValueError("Missing immutable image digest")
+    return scan
+
+
+def merge(paths, expected, expected_images=None):
+    scans = [validate(read_json(p), require_digest=expected_images is not None) for p in paths]
+    pairs = [(r["image"], r["scanner"]) for r in scans]
+    if len(scans) != expected or len(set(pairs)) != expected:
+        raise ValueError(f"Incomplete or duplicate scan artifacts: expected {expected}, received {len(scans)} ({len(set(pairs))} unique)")
+    if expected_images is not None:
+        if len(expected_images) != len(set(expected_images)) or set(pairs) != {(image, scanner) for image in expected_images for scanner in SCANNERS}:
+            raise ValueError("Scan matrix differs from the expected image/scanner set")
+        for image in expected_images:
+            if len({r["image_digest"] for r in scans if r["image"] == image}) != 1:
+                raise ValueError(f"Scanner image digest mismatch: {image}")
+    images = sorted(scans, key=lambda x: (x["image"], x["scanner"]))
+    return {"version": "2.0.0", "timestamp": timestamp(), "images_scanned": len({s['image'] for s in images}),
+            "scan_count": len(images), "images": images}
+
 
 def sql_string(value):
     return "'" + str(value).replace("'", "''") + "'"
 
+
 def sql_report(merged):
-    lines = ["-- Auto-generated from complete Trivy scans (fixable vulnerabilities only)",
-             "-- Environment: local (id=1)",
-             f"-- Images scanned: {merged['images_scanned']}"]
+    lines = ["-- Auto-generated from complete scanner results; no ignored unfixed vulnerabilities",
+             "-- Environment: local (id=1); import only after review",
+             f"-- Images scanned: {merged['images_scanned']}; scan records: {len(merged['images'])}"]
     for scan in merged["images"]:
         s = scan["summary"]
         vals = [1, sql_string(scan["image"]), sql_string(scan["image"]),
@@ -68,6 +137,7 @@ def sql_report(merged):
         lines.append("INSERT INTO vulnerability_scans (environment_id, image_id, image_name, scanner, scanned_at, scan_duration, critical_count, high_count, medium_count, low_count, negligible_count, unknown_count, vulnerabilities, error, created_at) VALUES (" + ", ".join(map(str, vals)) + ");")
     return "\n".join(lines) + "\n"
 
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -75,16 +145,22 @@ def main():
     p.add_argument("input")
     p.add_argument("image")
     p.add_argument("output")
+    p.add_argument("--scanner", choices=SCANNERS, default="trivy")
+    p.add_argument("--digest", required=True)
     p = sub.add_parser("merge")
     p.add_argument("directory")
     p.add_argument("expected", type=int)
     p.add_argument("output")
     p.add_argument("sql")
+    p.add_argument("--expected-images", required=True)
     args = parser.parse_args()
     if args.cmd == "normalize":
-        write_json(args.output, normalize(read_json(args.input), args.image))
+        write_json(args.output, normalize(read_json(args.input), args.image, args.scanner, args.digest))
     else:
-        merged = merge(sorted(Path(args.directory).rglob("scan-results.json")), args.expected)
+        expected_images = read_json(args.expected_images)
+        if not isinstance(expected_images, list) or not all(isinstance(i, str) and i for i in expected_images):
+            raise ValueError("Invalid expected image list")
+        merged = merge(sorted(Path(args.directory).rglob("scan-results-*.json")), args.expected, expected_images)
         write_json(args.output, merged)
         Path(args.sql).write_text(sql_report(merged), encoding="utf-8")
 

@@ -1,21 +1,11 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported scope
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+The default branch's scanning and report-processing tooling is maintained. Historical scan exports are snapshots, not evidence that a package remains affected or that a vulnerability has been remediated. This repository reports vulnerabilities in public container images; it does not maintain the upstream images themselves.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+For vulnerabilities in this repository's workflow or scripts, use GitHub's private vulnerability reporting feature under Security. Include a reproducible problem and the affected commit without posting secrets or exploit material in public issues. For vulnerabilities in upstream images, use the relevant image maintainer's security reporting channel. Do not use this repository to disclose credentials, private image names, or unconfirmed personal data.
 
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Valid reports will be reviewed; a prompt fix or a specific response time is not guaranteed. A clean run means the scan and upload succeeded, not that every third-party image is free of vulnerabilities.

@@ -1,4 +1,7 @@
 # Raport skanowania podatności obrazów Docker
+
+> **Archiwum — 2 sierpnia 2026.** Ten raport nie przedstawia aktualnego stanu. Zarchiwizowany SARIF zawiera dokładnie 10 714 wyników z 29 referencji obrazów (GitHub wcześniej przyjął tylko 5000); niższe metryki poniżej są historycznym opisem innego zestawienia. Aktualne wyniki należy brać z `merged-scans.json` i aktualnego potwierdzenia ingestii SARIF. 28 grudnia 2026 09:13 UTC ostatni stary workflow ukończył 27 skanów Trivy (8311 wyników wyłącznie z poprawką); pełny nowy workflow Grype + Trivy weryfikuje 54 rekordy dla 27 publicznych referencji, również podatności bez poprawki. Dwie historyczne lokalne referencje nie są skanowane na publicznym runnerze.
+
 ## Skanowanie pełne — 58 obrazów (29 unikalnych × 2 skanery)
 
 **Data skanowania:** 2026-08-02  
