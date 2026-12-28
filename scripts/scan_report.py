@@ -4,6 +4,10 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+try:
+    from .workspace_paths import fixed_path, artifact_paths
+except ImportError:  # standalone CLI in GitHub Actions
+    from workspace_paths import fixed_path, artifact_paths
 
 SEVERITIES = ("critical", "high", "medium", "low", "negligible", "unknown")
 SCANNERS = ("trivy", "grype")
@@ -175,31 +179,54 @@ JOIN scan_times ON scans.time_key = scan_times.id;
 """
 
 
+def expected_images():
+    images = read_json(fixed_path("scripts/images.json", kind="input"))
+    if (not isinstance(images, list) or len(images) != 27
+            or not all(isinstance(image, str) and image for image in images)
+            or len(set(images)) != len(images)):
+        raise ValueError("Invalid expected image inventory")
+    return images
+
+
+def _normalize_cli(args):
+    # Image and digest are metadata only; never use either as a file path.
+    if args.image not in expected_images():
+        raise ValueError("Image is not in the expected scan matrix")
+    if args.scanner == "trivy":
+        source = fixed_path("results/trivy.json", kind="input")
+        target = fixed_path("results/scan-results-trivy.json", kind="output")
+    else:
+        source = fixed_path("results/grype.json", kind="input")
+        target = fixed_path("results/scan-results-grype.json", kind="output")
+    write_json(target, normalize(read_json(source), args.image, args.scanner, args.digest))
+
+
+def _merge_cli():
+    images = expected_images()
+    root = fixed_path("scan-results", kind="directory")
+    output = fixed_path("merged-scans.json", kind="output")
+    sql = fixed_path("dockhand-import.sql", kind="output")
+    merged = merge(artifact_paths(root, "scan-results-*.json"), len(images) * len(SCANNERS), images)
+    # Calculate both results before publishing either.
+    sql_text = sql_report(merged)
+    write_json(output, merged)
+    sql.write_text(sql_text, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("normalize")
-    p.add_argument("input")
-    p.add_argument("image")
-    p.add_argument("output")
-    p.add_argument("--scanner", choices=SCANNERS, default="trivy")
+    p.add_argument("--image", required=True)
+    p.add_argument("--scanner", choices=SCANNERS, required=True)
     p.add_argument("--digest", required=True)
-    p = sub.add_parser("merge")
-    p.add_argument("directory")
-    p.add_argument("expected", type=int)
-    p.add_argument("output")
-    p.add_argument("sql")
-    p.add_argument("--expected-images", required=True)
+    sub.add_parser("merge")
     args = parser.parse_args()
     if args.cmd == "normalize":
-        write_json(args.output, normalize(read_json(args.input), args.image, args.scanner, args.digest))
+        _normalize_cli(args)
     else:
-        expected_images = read_json(args.expected_images)
-        if not isinstance(expected_images, list) or not all(isinstance(i, str) and i for i in expected_images):
-            raise ValueError("Invalid expected image list")
-        merged = merge(sorted(Path(args.directory).rglob("scan-results-*.json")), args.expected, expected_images)
-        write_json(args.output, merged)
-        Path(args.sql).write_text(sql_report(merged), encoding="utf-8")
+        _merge_cli()
+
 
 if __name__ == "__main__":
     main()

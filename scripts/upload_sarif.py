@@ -14,10 +14,12 @@ import subprocess
 import time
 try:
     from .sarif_partition import MAX_GZIP_BYTES, MAX_RESULTS, category_prefix, parse_sarif
-    from .scan_report import merge, read_json, SCANNERS
+    from .scan_report import merge, read_json, SCANNERS, expected_images
+    from .workspace_paths import fixed_path, artifact_paths
 except ImportError:  # standalone CLI in GitHub Actions
     from sarif_partition import MAX_GZIP_BYTES, MAX_RESULTS, category_prefix, parse_sarif
-    from scan_report import merge, read_json, SCANNERS
+    from scan_report import merge, read_json, SCANNERS, expected_images
+    from workspace_paths import fixed_path, artifact_paths
 
 UNSAFE_MANIFEST_PATH = "unsafe SARIF manifest path"
 
@@ -84,15 +86,15 @@ def _manifest_uploads(path, expected, seen, scans, categories):
 
 
 def plan(root, expected_images):
-    root = Path(root).resolve()
+    root = Path(root)
     expected = {(image, scanner) for image in expected_images for scanner in SCANNERS}
-    paths = sorted(root.rglob("scan-results-*.json"))
+    paths = artifact_paths(root, "scan-results-*.json")
     report = merge(paths, len(expected), expected_images)
     scans = {(row["image"], row["scanner"]): row for row in report["images"]}
     manifest_pairs = set()
     categories = set()
     uploads = []
-    for path in sorted(root.rglob("manifest.json")):
+    for path in artifact_paths(root, "manifest.json"):
         uploads.extend(_manifest_uploads(path, expected, manifest_pairs, scans, categories))
     if manifest_pairs != expected:
         raise ValueError(f"Incomplete SARIF matrix: missing {expected - manifest_pairs}")
@@ -157,26 +159,22 @@ def _poll_batch(repo, receipt, save):
 
 def _parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory")
-    parser.add_argument("images")
-    parser.add_argument("receipt")
     parser.add_argument("--check-only", action="store_true")
     return parser.parse_args()
 
 
 def main():
     args = _parse_args()
-    images = read_json(args.images)
-    if not isinstance(images, list) or not all(isinstance(image, str) and image for image in images) or len(set(images)) != len(images):
-        raise ValueError("invalid expected image inventory")
-    uploads = plan(args.directory, images)
+    images = expected_images()
+    root = fixed_path("scan-results", kind="directory")
+    uploads = plan(root, images)
     print(f"Validated {len(uploads)} shards containing {sum(row[2] for row in uploads)} findings; no files omitted.")
     if args.check_only:
         return
     repo, sha, ref = (os.environ[key] for key in ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_REF"))
     if repo != "ford220102/docker-security" or ref != "refs/heads/main" or len(sha) != 40:
         raise ValueError("upload is restricted to this repository main ref")
-    out = Path(args.receipt)
+    out = fixed_path("ingestion-receipt.json", kind="output")
     receipt = []
 
     def save():

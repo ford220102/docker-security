@@ -18,6 +18,8 @@ The CLI accepts only a scanner selection and image identity. Input and output pa
 
 The generated SQL uses query-local CTE catalogs and a single INSERT SELECT to preserve all rows without duplicating image, scanner and time literals. It does not change the target schema or remove rows. The regression tests execute the SQL in isolated in-memory SQLite.
 
+The report and upload CLIs likewise accept no input, output, receipt or directory path arguments. The trusted 27-image inventory is read from the fixed `scripts/images.json`, fresh per-scanner raw JSON from `results/`, and downloaded artifacts from the fixed `scan-results/` directory. Symlink and hard-link files are rejected; the scanner and image flags are metadata rather than path names. Use `python3 -B scripts/scan_report.py normalize --scanner trivy --image <inventory-image> --digest <sha256:digest>`, `python3 -B scripts/scan_report.py merge`, and `python3 -B scripts/upload_sarif.py --check-only` in the matching workflow checkout.
+
 ## Local report tests (no Docker required)
 
 ```sh
