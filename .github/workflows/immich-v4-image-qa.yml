@@ -1,0 +1,140 @@
+name: Isolated Immich v4 dependency image QA
+on:
+  push:
+    branches: [immich-v4-image-qa-20261228]
+    paths: ['.github/workflows/immich-v4-image-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: immich-postgres
+            repository: ghcr.io/immich-app/postgres
+            baseline: ghcr.io/immich-app/postgres@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+            candidate: ghcr.io/immich-app/postgres@sha256:863f1c5e9c787db7f8f3e3317eec2207d64d56e4798ef66b5cc7462f11e5cef4
+          - id: immich-valkey
+            repository: valkey/valkey
+            baseline: valkey/valkey@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411
+            candidate: valkey/valkey@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pin both registry images (do not execute either image)
+        env:
+          BASELINE: ${{ matrix.baseline }}
+          CANDIDATE: ${{ matrix.candidate }}
+          REPOSITORY: ${{ matrix.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p candidate-results/{old,new}
+          for pair in old new; do
+            case "$pair" in old) tag="$BASELINE";; new) tag="$CANDIDATE";; esac
+            docker pull --platform linux/amd64 "$tag"
+            image_id="$(docker image inspect --format '{{.Id}}' "$tag")"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
+            docker image inspect "$tag" >"candidate-results/$pair/inspect-tag.json"
+            reference="$(python3 - "$REPOSITORY" "candidate-results/$pair/inspect-tag.json" <<'PY'
+          import json,re,sys
+          repo=sys.argv[1]
+          doc=json.load(open(sys.argv[2]))
+          assert len(doc)==1
+          digests=[x for x in doc[0]['RepoDigests'] if re.fullmatch(r'(?:docker\.io/)?'+re.escape(repo)+r'@sha256:[0-9a-f]{64}',x)]
+          assert len(digests)==1,digests
+          print(digests[0].removeprefix('docker.io/'))
+          PY
+            )"
+            test "$reference" = "$tag"
+            docker pull --platform linux/amd64 "$reference"
+            test "$(docker image inspect --format '{{.Id}}' "$reference")" = "$image_id"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$reference")" = linux/amd64
+            docker image inspect "$reference" >"candidate-results/$pair/inspect-pinned.json"
+            printf '%s\n' "$reference" >"candidate-results/$pair/reference.txt"
+          done
+      - name: Compare both images with same pinned scanner tools and databases
+        run: |
+          set -euo pipefail
+          bash scripts/install-scanners.sh "$RUNNER_TEMP/scanners"
+          export PATH="$RUNNER_TEMP/scanners:$PATH"
+          export TRIVY_CACHE_DIR="$RUNNER_TEMP/compare-trivy-db"
+          export GRYPE_DB_CACHE_DIR="$RUNNER_TEMP/compare-grype-db"
+          trivy --version >candidate-results/trivy-version.txt
+          grype version >candidate-results/grype-version.txt
+          trivy image --download-db-only
+          trivy image --download-java-db-only
+          grype db update
+          export GRYPE_DB_AUTO_UPDATE=false
+          grype db status >candidate-results/grype-db-before.txt
+          for pair in old new; do
+            dir="candidate-results/$pair"
+            ref="$(cat "$dir/reference.txt")"
+            trivy image --image-src docker --scanners vuln --format json --output "$dir/trivy.json" --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --ignore-unfixed=false --exit-code 0 --timeout 15m --skip-db-update --skip-java-db-update "$ref"
+            trivy convert --format sarif --output "$dir/trivy.sarif" "$dir/trivy.json"
+            grype "docker:$ref" -o "json=$dir/grype.json" -o "sarif=$dir/grype.sarif"
+          done
+          grype db status >candidate-results/grype-db-after.txt
+          cmp candidate-results/grype-db-before.txt candidate-results/grype-db-after.txt
+      - name: Compare raw finding identities without filtering or dismissals
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections,json,pathlib
+          def findings(path,scanner):
+              doc=json.loads(path.read_text())
+              out=[]
+              if scanner=='trivy':
+                  assert isinstance(doc['Results'],list)
+                  for group in doc['Results']:
+                      for r in group.get('Vulnerabilities') or []:
+                          out.append((r['VulnerabilityID'],r['PkgName'],r['Severity'].lower()))
+              else:
+                  assert isinstance(doc['matches'],list)
+                  for r in doc['matches']:
+                      out.append((r['vulnerability']['id'],r['artifact']['name'],r['vulnerability']['severity'].lower()))
+              assert all(x[0] and x[1] and x[2] for x in out)
+              return collections.Counter(out)
+          def compare(a,b):
+              def level(c,s):return sum(n for (_,_,severity),n in c.items() if severity==s)
+              def ids(c):return {(i,p) for i,p,_ in c}
+              rank={'unknown':0,'negligible':0,'low':1,'medium':2,'high':3,'critical':4}
+              def worst(c):
+                  out={}
+                  for i,p,s in c:
+                      out[i,p]=max(out.get((i,p),0),rank[s])
+                  return out
+              before,after=worst(a),worst(b)
+              return {'baseline_total':sum(a.values()),'candidate_total':sum(b.values()),
+                'baseline_critical':level(a,'critical'),'candidate_critical':level(b,'critical'),
+                'baseline_high':level(a,'high'),'candidate_high':level(b,'high'),
+                'absent_high_critical':[{'id':i,'package':p,'severity':s} for i,p,s in sorted(a) if s in {'high','critical'} and (i,p) not in ids(b)],
+                'escalated_high_critical':[{'id':i,'package':p,'before_rank':before[i,p],'after_rank':level} for (i,p),level in sorted(after.items()) if (i,p) in before and level>=3 and level>before[i,p]],
+                'introduced_high_critical':[{'id':i,'package':p,'severity':s} for i,p,s in sorted(b) if s in {'high','critical'} and (i,p) not in ids(a)]}
+          root=pathlib.Path('candidate-results')
+          report={scanner:compare(findings(root/'old'/f'{scanner}.json',scanner),
+                                  findings(root/'new'/f'{scanner}.json',scanner)) for scanner in ('trivy','grype')}
+          (root/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+          for pair in ('old','new'):
+              for scanner in ('trivy','grype'):
+                  sarif=json.loads((root/pair/f'{scanner}.sarif').read_text())
+                  assert sarif['version']=='2.1.0' and sarif['runs']
+          print(json.dumps({name:{k:v for k,v in rs.items() if isinstance(v,int)} for name,rs in report.items()},indent=2))
+          PY
+      - name: Hash all preserved scan evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d candidate-results
+          (cd candidate-results && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: immich-v4-image-qa-${{ matrix.id }}
+          path: candidate-results/
+          retention-days: 7
+          if-no-files-found: error
