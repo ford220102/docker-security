@@ -48,13 +48,22 @@ jobs:
           done
           [ "$(dpkg-query -W -f='${Version}' libbrotli1)" = "$brotli_version" ]
           # Original upstream Dockerfile moves the driver to /app; refreshing the dpkg package alone is insufficient.
-          [ -f /usr/bin/chromedriver ] && [ ! -L /usr/bin/chromedriver ]
-          install -o flaresolverr -g flaresolverr -m 0755 /usr/bin/chromedriver /app/chromedriver.qa-new
+          # Official Debian 156 package contains /usr/bin/chromedriver -> ../lib/chromium/chromedriver.
+          # Accept ONLY the documented exact link and package-owned regular target, never arbitrary symlinks.
+          driver_src=/usr/lib/chromium/chromedriver
+          [ -L /usr/bin/chromedriver ] && [ "$(readlink /usr/bin/chromedriver)" = ../lib/chromium/chromedriver ]
+          [ "$(readlink -f /usr/bin/chromedriver)" = "$driver_src" ]
+          [ -f "$driver_src" ] && [ ! -L "$driver_src" ]
+          [ "$(dpkg-query -S "$driver_src")" = "chromium-driver: $driver_src" ]
+          printf 'DRIVER_PACKAGE_PATH_VERIFIED=%s\n' "$driver_src"
+          install -o flaresolverr -g flaresolverr -m 0755 "$driver_src" /app/chromedriver.qa-new
           mv -T /app/chromedriver.qa-new /app/chromedriver
+          cmp -s "$driver_src" /app/chromedriver
           cmp -s /usr/bin/chromedriver /app/chromedriver
           # Image build checks actual browser/driver version before any runtime test.
           browser=$(/usr/bin/chromium --version | awk '{print $2}')
           driver=$(/app/chromedriver --version | awk '{print $2}')
+          printf 'BUILD_BROWSER=%s BUILD_DRIVER=%s\n' "$browser" "$driver"
           [ "$browser" = "${chromium_version%%-*}" ]
           [ "$driver" = "$browser" ]
           rm -rf /var/lib/apt/lists/*
